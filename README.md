@@ -21,13 +21,13 @@ Personal website for **Steven Wang** (Shuyi Wang) — a portfolio, blog and phot
 
 ## 🧰 Tech Stack
 
-| Layer | Technology |
-|---|---|
+| Layer    | Technology                                                                 |
+| -------- | -------------------------------------------------------------------------- |
 | Frontend | React, TypeScript, Vite, React Router, Tailwind CSS, Framer Motion, Lucide |
-| Backend | Go, Gin, GORM |
-| Database | MySQL |
-| Auth | bcrypt password hashing + JWT in an HttpOnly cookie |
-| Deploy | Docker, Docker Compose, Nginx, Let's Encrypt |
+| Backend  | Go, Gin, GORM                                                              |
+| Database | MySQL                                                                      |
+| Auth     | bcrypt password hashing + JWT in an HttpOnly cookie                        |
+| Deploy   | Docker, Docker Compose, Nginx, Let's Encrypt                               |
 
 ---
 
@@ -175,29 +175,29 @@ Secrets must never be hardcoded. Every service reads from environment variables.
 
 ### Backend (`backend/.env`)
 
-| Variable | Description |
-|---|---|
-| `PORT` | API port (default `8080`) |
-| `GIN_MODE` | `debug` or `release` |
-| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | MySQL connection |
-| `JWT_SECRET` | secret used to sign sessions — use `openssl rand -base64 48` |
-| `TOKEN_TTL_HOURS` | session length (default `72`) |
-| `ADMIN_EMAIL` | initial admin email (first boot only) |
-| `ADMIN_PASSWORD` | initial admin password (first boot only) |
-| `COOKIE_SECURE` | `false` locally, `true` over HTTPS |
-| `ALLOWED_ORIGIN` | allowed CORS origin |
-| `UPLOAD_DIR` | where uploaded photos are stored |
-| `MAX_UPLOAD_MB` | max upload size |
-| `SEED_DATA` | `true` seeds placeholder content on first boot |
+| Variable                                                      | Description                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------------ |
+| `PORT`                                                        | API port (default `8080`)                                    |
+| `GIN_MODE`                                                    | `debug` or `release`                                         |
+| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | MySQL connection                                             |
+| `JWT_SECRET`                                                  | secret used to sign sessions — use `openssl rand -base64 48` |
+| `TOKEN_TTL_HOURS`                                             | session length (default `72`)                                |
+| `ADMIN_EMAIL`                                                 | initial admin email (first boot only)                        |
+| `ADMIN_PASSWORD`                                              | initial admin password (first boot only)                     |
+| `COOKIE_SECURE`                                               | `false` locally, `true` over HTTPS                           |
+| `ALLOWED_ORIGIN`                                              | allowed CORS origin                                          |
+| `UPLOAD_DIR`                                                  | where uploaded photos are stored                             |
+| `MAX_UPLOAD_MB`                                               | max upload size                                              |
+| `SEED_DATA`                                                   | `true` seeds placeholder content on first boot               |
 
 ### Frontend (`frontend/.env`)
 
-| Variable | Description |
-|---|---|
+| Variable            | Description                     |
+| ------------------- | ------------------------------- |
 | `VITE_API_BASE_URL` | leave empty in dev (uses proxy) |
-| `VITE_SITE_URL` | canonical site URL (SEO) |
-| `VITE_GITHUB_URL` | your GitHub profile |
-| `VITE_EMAIL` | your contact email |
+| `VITE_SITE_URL`     | canonical site URL (SEO)        |
+| `VITE_GITHUB_URL`   | your GitHub profile             |
+| `VITE_EMAIL`        | your contact email              |
 
 ---
 
@@ -301,7 +301,7 @@ go build -o shusteve-api ./cmd/api
 
 ### 0. Buy a domain
 
-- **shusteve.com** (Namecheap, Porkbun, Cloudflare)
+- **shusteve.uk** (Namecheap, Porkbun, Cloudflare)
 - **shusteve.dev** / **stevewang.dev** (cheap `.dev` TLDs)
 
 ### 1. Connect to your server
@@ -333,7 +333,7 @@ nano .env
 ```
 
 Set strong `MYSQL_ROOT_PASSWORD`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`,
-`ADMIN_PASSWORD`, and `DOMAIN=shusteve.com`.
+`ADMIN_PASSWORD`, and `DOMAIN=shusteve.uk`.
 
 ### 5. Start the production services
 
@@ -368,22 +368,22 @@ If you have IPv6, add an `AAAA` record too.
 ```bash
 apt install -y certbot python3-certbot-nginx
 mkdir -p /var/www/certbot
-certbot --nginx -d shusteve.com -d www.shusteve.com
+certbot --nginx -d shusteve.uk -d www.shusteve.uk
 ```
 
 Certbot fetches certificates and updates Nginx so that
-`http://shusteve.com` → **301** → `https://shusteve.com`.
+`http://shusteve.uk` → **301** → `https://shusteve.uk`.
 
 ---
 
 ## 🧭 DNS Cheat Sheet
 
-| Record | Name | Value | Purpose |
-|---|---|---|---|
-| `A` | `@` | server IPv4 | point the root domain to your server |
-| `AAAA` | `@` | server IPv6 | IPv6 version of the above |
-| `CNAME` | `www` | `shusteve.com` | alias `www` to the root domain |
-| `NS` | `@` | registrar's nameservers | usually managed automatically |
+| Record  | Name  | Value                   | Purpose                              |
+| ------- | ----- | ----------------------- | ------------------------------------ |
+| `A`     | `@`   | server IPv4             | point the root domain to your server |
+| `AAAA`  | `@`   | server IPv6             | IPv6 version of the above            |
+| `CNAME` | `www` | `shusteve.uk`           | alias `www` to the root domain       |
+| `NS`    | `@`   | registrar's nameservers | usually managed automatically        |
 
 ---
 
@@ -443,13 +443,13 @@ tar -czf uploads-backup-$(date +%F).tar.gz -C backend uploads
 
 ## 🧹 Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| `Access denied for user 'shusteve'` | Check `DB_USER`/`DB_PASSWORD` in `.env` and that the MySQL user exists. |
-| Port already in use | Change `PORT`, `BACKEND_PORT` or `FRONTEND_PORT`. |
-| Backend can't reach MySQL | In Docker use `DB_HOST=mysql`; locally use `127.0.0.1`. |
-| Images don't load | Confirm the backend is running and serving `/uploads`. |
-| Login fails after restart | The admin is created only on first boot; use the credentials you set then. |
+| Problem                             | Fix                                                                        |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `Access denied for user 'shusteve'` | Check `DB_USER`/`DB_PASSWORD` in `.env` and that the MySQL user exists.    |
+| Port already in use                 | Change `PORT`, `BACKEND_PORT` or `FRONTEND_PORT`.                          |
+| Backend can't reach MySQL           | In Docker use `DB_HOST=mysql`; locally use `127.0.0.1`.                    |
+| Images don't load                   | Confirm the backend is running and serving `/uploads`.                     |
+| Login fails after restart           | The admin is created only on first boot; use the credentials you set then. |
 
 ---
 
