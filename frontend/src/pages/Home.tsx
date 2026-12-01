@@ -4,6 +4,8 @@ import {
   Camera,
   Check,
   Copy,
+  Download,
+  FileText,
   Github,
   GraduationCap,
   Mail,
@@ -13,8 +15,10 @@ import {
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import Reveal from '../components/Reveal'
 import { EMAIL, GITHUB_URL } from '../config/links'
 import { INTERESTS, PROFILE, STACK } from '../config/profile'
+import { EXPERIENCE, PROJECTS, RESUME_PDF } from '../config/resume'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 // Everything on this page is above the fold, so cards animate in on load
@@ -26,6 +30,7 @@ const item: Variants = {
 }
 
 const explore = [
+  { to: '/resume', label: 'Resume', hint: 'Education, experience & projects', icon: FileText },
   { to: '/blog', label: 'Blog', hint: 'Notes & writing', icon: PenLine },
   { to: '/photos', label: 'Photos', hint: 'Travel & daily life', icon: Camera },
 ]
@@ -82,6 +87,71 @@ function Fact({
       <p className="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400 sm:col-span-2">{detail}</p>
       {action && <div className="absolute right-3 top-3 sm:right-4 sm:top-4">{action}</div>}
     </div>
+  )
+}
+
+// Resume preview below the intro grid: experience and projects as compact cards,
+// with the full page and the PDF one click away.
+function ResumeHighlights() {
+  const entries = [
+    ...EXPERIENCE.map((e) => ({ ...e, kind: 'Experience' })),
+    ...PROJECTS.map((e) => ({ ...e, kind: 'Project' })),
+  ]
+
+  return (
+    <section className="container-page pb-14 pt-6 sm:pb-20 sm:pt-10">
+      <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow">Resume</p>
+          <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            Experience &amp; Projects
+          </h2>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/resume" className="btn-primary">
+            Full resume <ArrowUpRight size={15} />
+          </Link>
+          <a href={RESUME_PDF} download className="btn-secondary">
+            <Download size={15} /> PDF
+          </a>
+        </div>
+      </Reveal>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-5">
+        {entries.map((e, i) => (
+          <Reveal key={e.title} delay={i * 0.06} className="h-full">
+            <Link
+              to="/resume"
+              className="card card-hover group flex h-full flex-col p-6"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="eyebrow">{e.kind}</span>
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">{e.date}</span>
+              </div>
+              <h3 className="mt-3 text-[17px] font-semibold leading-snug text-neutral-900 dark:text-neutral-50">
+                {e.title}
+              </h3>
+              {e.subtitle && <p className="accent-text mt-1 text-sm font-medium">{e.subtitle}</p>}
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                {e.summary ?? e.bullets[0]}
+              </p>
+              {e.tech && (
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {e.tech.slice(0, 5).map((t) => (
+                    <span key={t} className="chip px-2.5 py-0.5 text-xs font-medium">
+                      {t}
+                    </span>
+                  ))}
+                  {e.tech.length > 5 && (
+                    <span className="chip px-2.5 py-0.5 text-xs font-medium">+{e.tech.length - 5}</span>
+                  )}
+                </div>
+              )}
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -237,6 +307,8 @@ export default function Home() {
           </motion.nav>
         </motion.div>
       </section>
+
+      <ResumeHighlights />
     </MotionConfig>
   )
 }

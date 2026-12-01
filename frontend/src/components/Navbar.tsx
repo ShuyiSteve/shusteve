@@ -5,6 +5,7 @@ import ThemeToggle from './ThemeToggle'
 import { GITHUB_URL } from '../config/links'
 
 const links = [
+  { to: '/resume', label: 'Resume' },
   { to: '/blog', label: 'Blog' },
   { to: '/photos', label: 'Photos' },
   { to: '/about', label: 'About' },

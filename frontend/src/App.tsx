@@ -13,6 +13,7 @@ import BlogPost from './pages/BlogPost'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import Photos from './pages/Photos'
+import Resume from './pages/Resume'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/photos" element={<Photos />} />
+        <Route path="/resume" element={<Resume />} />
         <Route path="/about" element={<About />} />
         {/* The vlog has been retired — send old links home instead of to a 404. */}
         <Route path="/vlog/*" element={<Navigate to="/" replace />} />
