@@ -12,10 +12,10 @@ export default function About() {
     <Container className="py-14 sm:py-20">
       <header className="max-w-2xl">
         <p className="eyebrow">{PROFILE.realName}</p>
-        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-5xl">
+        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 sm:text-5xl">
           {PROFILE.name}
         </h1>
-        <p className="mt-3 text-lg font-medium text-neutral-600 dark:text-neutral-300">
+        <p className="mt-3 text-lg font-medium text-neutral-600">
           {PROFILE.school.course} student at <span className="accent-text">{PROFILE.school.short}</span>, based in{' '}
           {PROFILE.location}
         </p>
@@ -24,28 +24,28 @@ export default function About() {
       <div className="mt-12 grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-10">
           <Reveal>
-            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900">
               About Me
             </h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-300">{PROFILE.bio}</p>
+            <p className="mt-4 max-w-xl leading-relaxed text-neutral-600">{PROFILE.bio}</p>
           </Reveal>
 
           <Reveal>
-            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900">
               Education
             </h2>
             <div className="card mt-4 p-6">
-              <p className="font-medium text-neutral-900 dark:text-neutral-50">
+              <p className="font-medium text-neutral-900">
                 {PROFILE.school.name} ({PROFILE.school.short})
               </p>
-              <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+              <p className="mt-1 text-sm text-neutral-500">
                 {PROFILE.school.course}, {PROFILE.school.year}
               </p>
             </div>
           </Reveal>
 
           <Reveal>
-            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900">
               Interests
             </h2>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -60,7 +60,7 @@ export default function About() {
 
         <div className="space-y-10">
           <Reveal>
-            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900">
               Tech Stack
             </h2>
             <div className="mt-4 space-y-5">
@@ -82,10 +82,10 @@ export default function About() {
           </Reveal>
 
           <Reveal>
-            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900">
               Contact
             </h2>
-            <p className="mt-4 text-neutral-600 dark:text-neutral-300">
+            <p className="mt-4 text-neutral-600">
               Want to say hi or collaborate? I'm easiest to reach by email.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">

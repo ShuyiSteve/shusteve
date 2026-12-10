@@ -27,10 +27,10 @@ export default function Blog() {
     <Container className="py-14 sm:py-20">
       <header className="max-w-2xl">
         <p className="eyebrow">Writing</p>
-        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-5xl">
+        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 sm:text-5xl">
           Blog
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-neutral-500 dark:text-neutral-400">
+        <p className="mt-4 text-base leading-relaxed text-neutral-500">
           Notes on programming, computer science, university, projects and whatever I'm thinking about.
         </p>
       </header>
@@ -44,8 +44,8 @@ export default function Blog() {
               onClick={() => setCategory(c)}
               className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
                 category === c
-                  ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900'
-                  : 'hairline text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-white/10'
+                  ? 'border-neutral-900 bg-neutral-900 text-white'
+                  : 'hairline text-neutral-600 hover:bg-neutral-100'
               }`}
             >
               {c}

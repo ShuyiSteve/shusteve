@@ -24,13 +24,13 @@ export default function BlogPost() {
   if (error || !post) {
     return (
       <Container className="py-24">
-        <p className="font-serif text-4xl font-medium text-neutral-900 dark:text-neutral-50">Post not found</p>
-        <p className="mt-3 text-neutral-500 dark:text-neutral-400">
+        <p className="font-serif text-4xl font-medium text-neutral-900">Post not found</p>
+        <p className="mt-3 text-neutral-500">
           It may have been unpublished or moved.
         </p>
         <Link
           to="/blog"
-          className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-neutral-700 dark:text-neutral-200"
+          className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-neutral-700"
         >
           <ArrowLeft size={15} /> All posts
         </Link>
@@ -45,21 +45,21 @@ export default function BlogPost() {
       <article className="mx-auto max-w-2xl">
         <Link
           to="/blog"
-          className="inline-flex items-center gap-2 text-sm font-medium text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50"
+          className="inline-flex items-center gap-2 text-sm font-medium text-neutral-500 transition-colors hover:text-neutral-900"
         >
           <ArrowLeft size={15} /> All posts
         </Link>
 
         <header className="mt-8">
           {post.category && (
-            <span className="rounded-full border hairline px-3 py-1 text-xs font-medium text-neutral-600 dark:text-neutral-300">
+            <span className="rounded-full border hairline px-3 py-1 text-xs font-medium text-neutral-600">
               {post.category}
             </span>
           )}
-          <h1 className="mt-4 font-serif text-4xl font-medium leading-tight tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-5xl">
+          <h1 className="mt-4 font-serif text-4xl font-medium leading-tight tracking-tight text-neutral-900 sm:text-5xl">
             {post.title}
           </h1>
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500">
             <span>
               {date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })}
             </span>

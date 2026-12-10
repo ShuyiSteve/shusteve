@@ -32,13 +32,13 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper-light px-4 dark:bg-paper-dark">
+    <div className="flex min-h-screen items-center justify-center bg-paper-light px-4">
       <div className="w-full max-w-sm">
-        <div className="rounded-card border hairline bg-white p-8 shadow-xl shadow-neutral-900/5 dark:bg-neutral-900 dark:shadow-black/30">
-          <h1 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+        <div className="rounded-card border hairline bg-white p-8 shadow-xl shadow-neutral-900/5">
+          <h1 className="text-xl font-semibold tracking-tight text-neutral-900">
             shuSteve Admin
           </h1>
-          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-neutral-500">
             Sign in to manage your content.
           </p>
 
@@ -75,7 +75,7 @@ export default function Login() {
             </div>
 
             {error && (
-              <p className="rounded-inner border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400">
+              <p className="rounded-inner border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
                 {error}
               </p>
             )}
@@ -86,7 +86,7 @@ export default function Login() {
           </form>
         </div>
         <p className="mt-4 text-center text-xs text-neutral-400">
-          <a href="/" className="hover:text-neutral-600 dark:hover:text-neutral-300">
+          <a href="/" className="hover:text-neutral-600">
             ← Back to site
           </a>
         </p>

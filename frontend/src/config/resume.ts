@@ -1,7 +1,9 @@
 // Content for the /resume page. Keep this in sync with the PDF in
-// public/resume/ — update both when the CV changes.
+// public/files/ — update both when the CV changes.
 
-export const RESUME_PDF = '/resume/Shuyi_Wang_Resume.pdf'
+// Not in public/resume/: a folder named after the /resume route makes Nginx
+// answer that URL with the folder (403) instead of the app.
+export const RESUME_PDF = '/files/Shuyi_Wang_Resume.pdf'
 
 export type ResumeLink = { label: string; href: string }
 

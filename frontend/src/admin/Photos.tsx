@@ -105,12 +105,12 @@ export default function AdminPhotos() {
   return (
     <div>
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Photos</h1>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Upload, edit and delete gallery photos.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Photos</h1>
+        <p className="mt-1 text-sm text-neutral-500">Upload, edit and delete gallery photos.</p>
       </header>
 
       <form onSubmit={onSubmit} className={`${card} mt-8`}>
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
           <Plus size={16} /> Upload photo
         </h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -122,7 +122,7 @@ export default function AdminPhotos() {
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
               onChange={(e) => onPick(e.target.files?.[0] ?? null)}
-              className="block w-full text-sm text-neutral-500 file:mr-4 file:rounded-full file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-neutral-700 hover:file:bg-neutral-200 dark:text-neutral-400 dark:file:bg-neutral-800 dark:file:text-neutral-200"
+              className="block w-full text-sm text-neutral-500 file:mr-4 file:rounded-full file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-neutral-700 hover:file:bg-neutral-200"
             />
           </div>
           {previewUrl && (
@@ -151,12 +151,12 @@ export default function AdminPhotos() {
           <button type="submit" disabled={busy} className={btnPrimary}>
             {busy ? 'Uploading…' : 'Upload photo'}
           </button>
-          {formError && <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>}
+          {formError && <p className="text-sm text-red-600">{formError}</p>}
         </div>
       </form>
 
       <div className="mt-10">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">All photos</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400">All photos</h2>
         <div className="mt-4">
           {loading && <Spinner />}
           {error && <EmptyState title="Couldn't load photos" hint={error} />}
@@ -166,11 +166,11 @@ export default function AdminPhotos() {
           {!loading && !error && data && data.length > 0 && (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {data.map((photo) => (
-                <li key={photo.id} className="overflow-hidden rounded-card border hairline bg-white dark:bg-neutral-900">
+                <li key={photo.id} className="overflow-hidden rounded-card border hairline bg-white">
                   <img src={photo.imageUrl} alt={photo.title || 'Photo'} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                   <div className="p-4">
-                    <p className="truncate font-medium text-neutral-900 dark:text-neutral-50">{photo.title || 'Untitled'}</p>
-                    <p className="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="truncate font-medium text-neutral-900">{photo.title || 'Untitled'}</p>
+                    <p className="mt-0.5 truncate text-xs text-neutral-500">
                       {photo.location || 'No location'}
                       {photo.takenAt ? `, ${new Date(photo.takenAt).getFullYear()}` : ''}
                     </p>
@@ -195,11 +195,11 @@ export default function AdminPhotos() {
           <form
             onSubmit={onSaveEdit}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card border hairline bg-white p-6 dark:bg-neutral-900"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card border hairline bg-white p-6"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">Edit photo</h2>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+              <h2 className="text-lg font-semibold text-neutral-900">Edit photo</h2>
+              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100">
                 <X size={17} />
               </button>
             </div>
@@ -232,7 +232,7 @@ export default function AdminPhotos() {
             <div className="mt-6 flex items-center gap-3">
               <button type="submit" disabled={busy} className={btnPrimary}>{busy ? 'Saving…' : 'Save changes'}</button>
               <button type="button" onClick={() => setEditing(null)} className={btnGhost}>Cancel</button>
-              {formError && <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>}
+              {formError && <p className="text-sm text-red-600">{formError}</p>}
             </div>
           </form>
         </div>

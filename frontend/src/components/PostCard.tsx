@@ -7,10 +7,10 @@ export default function PostCard({ post }: { post: Post }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className="card-hover group flex flex-col overflow-hidden rounded-card border hairline bg-white dark:bg-surface-dark"
+      className="card-hover group flex flex-col overflow-hidden rounded-card border hairline bg-white"
     >
       {post.coverImageUrl ? (
-        <div className="aspect-[16/9] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+        <div className="aspect-[16/9] overflow-hidden bg-neutral-100">
           <img
             src={post.coverImageUrl}
             alt={post.title}
@@ -19,13 +19,13 @@ export default function PostCard({ post }: { post: Post }) {
           />
         </div>
       ) : (
-        <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-coral-soft to-white text-coral-ink/60 dark:from-azure-soft dark:to-surface-dark dark:text-azure-ink/60">
+        <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-coral-soft to-white text-coral-ink/60">
           <span className="font-serif text-2xl italic">shuSteve</span>
         </div>
       )}
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="mb-3 flex items-center gap-3 text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="mb-3 flex items-center gap-3 text-xs text-neutral-500">
           {post.category && (
             <span className="rounded-full border hairline px-2.5 py-0.5 font-medium">{post.category}</span>
           )}
@@ -35,17 +35,17 @@ export default function PostCard({ post }: { post: Post }) {
           <span>{readingTime(post.content)} min read</span>
         </div>
 
-        <h3 className="text-lg font-semibold leading-snug tracking-tight text-neutral-900 dark:text-neutral-50">
+        <h3 className="text-lg font-semibold leading-snug tracking-tight text-neutral-900">
           {post.title}
         </h3>
 
         {post.description && (
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-500">
             {post.description}
           </p>
         )}
 
-        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-neutral-700 dark:text-neutral-200">
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-neutral-700">
           Read more
           <span className="transition-transform group-hover:translate-x-0.5">→</span>
         </span>

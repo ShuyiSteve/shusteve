@@ -7,8 +7,8 @@ export default function Footer() {
   return (
     <footer className="border-t hairline py-10">
       <div className="container-page flex flex-col items-center justify-between gap-6 sm:flex-row">
-        <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
-          <Link to="/" className="font-semibold text-neutral-800 dark:text-neutral-100">
+        <div className="flex items-center gap-3 text-sm text-neutral-500">
+          <Link to="/" className="font-semibold text-neutral-800">
             shuSteve
           </Link>
           <span>
@@ -22,14 +22,14 @@ export default function Footer() {
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100"
           >
             <Github size={17} strokeWidth={1.75} />
           </a>
           <a
             href={`mailto:${EMAIL}`}
             aria-label="Email"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100"
           >
             <Mail size={17} strokeWidth={1.75} />
           </a>

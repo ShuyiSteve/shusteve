@@ -65,7 +65,7 @@ shuSteve/
 │       ├── pages/          Home, Blog, BlogPost, Photos, About, 404
 │       ├── admin/          Admin dashboard (login + CRUD)
 │       ├── api/            typed API client
-│       ├── hooks/          theme, auth, data fetching
+│       ├── hooks/          auth, data fetching
 │       ├── config/         env-driven configuration + profile.ts (your personal info)
 │       └── types/          shared TypeScript types
 ├── backend/                Go + Gin + GORM

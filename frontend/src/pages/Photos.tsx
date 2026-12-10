@@ -16,10 +16,10 @@ export default function Photos() {
     <Container className="py-14 sm:py-20">
       <header className="max-w-2xl">
         <p className="eyebrow">Gallery</p>
-        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-5xl">
+        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 sm:text-5xl">
           Photos
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-neutral-500 dark:text-neutral-400">
+        <p className="mt-4 text-base leading-relaxed text-neutral-500">
           Travel, London, university and daily life — a slowly growing collection.
         </p>
       </header>
@@ -37,9 +37,9 @@ export default function Photos() {
                 key={photo.id}
                 type="button"
                 onClick={() => setIndex(i)}
-                className="group block w-full overflow-hidden rounded-card border hairline bg-white text-left dark:bg-surface-dark"
+                className="group block w-full overflow-hidden rounded-card border hairline bg-white text-left"
               >
-                <div className="overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+                <div className="overflow-hidden bg-neutral-100">
                   <img
                     src={photo.imageUrl}
                     alt={photo.title || photo.description || 'Photo'}
@@ -50,10 +50,10 @@ export default function Photos() {
                 {(photo.title || photo.location) && (
                   <div className="px-4 py-3">
                     {photo.title && (
-                      <p className="text-sm font-medium text-neutral-800 dark:text-neutral-100">{photo.title}</p>
+                      <p className="text-sm font-medium text-neutral-800">{photo.title}</p>
                     )}
                     {photo.location && (
-                      <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{photo.location}</p>
+                      <p className="mt-0.5 text-xs text-neutral-500">{photo.location}</p>
                     )}
                   </div>
                 )}

@@ -4,7 +4,6 @@ import {
   Camera,
   Check,
   Copy,
-  Download,
   FileText,
   Github,
   GraduationCap,
@@ -15,10 +14,11 @@ import {
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import ResumeDownload from '../components/ResumeDownload'
 import Reveal from '../components/Reveal'
 import { EMAIL, GITHUB_URL } from '../config/links'
 import { INTERESTS, PROFILE, STACK } from '../config/profile'
-import { EXPERIENCE, PROJECTS, RESUME_PDF } from '../config/resume'
+import { EXPERIENCE, PROJECTS } from '../config/resume'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 // Everything on this page is above the fold, so cards animate in on load
@@ -53,7 +53,7 @@ function CopyButton({ text }: { text: string }) {
       type="button"
       onClick={copy}
       aria-label={copied ? 'Email copied' : 'Copy email address'}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-500 dark:hover:bg-white/10 dark:hover:text-neutral-200"
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
     >
       {copied ? <Check size={15} /> : <Copy size={15} />}
     </button>
@@ -81,10 +81,10 @@ function Fact({
         <Icon size={16} strokeWidth={1.9} />
       </span>
       <p className="eyebrow self-center pr-8">{label}</p>
-      <div className="pr-6 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere] text-neutral-900 dark:text-neutral-50 sm:col-span-2 sm:mt-3 sm:pr-0">
+      <div className="pr-6 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere] text-neutral-900 sm:col-span-2 sm:mt-3 sm:pr-0">
         {children}
       </div>
-      <p className="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400 sm:col-span-2">{detail}</p>
+      <p className="mt-0.5 text-sm text-neutral-500 sm:col-span-2">{detail}</p>
       {action && <div className="absolute right-3 top-3 sm:right-4 sm:top-4">{action}</div>}
     </div>
   )
@@ -103,7 +103,7 @@ function ResumeHighlights() {
       <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Resume</p>
-          <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+          <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-neutral-900">
             Experience &amp; Projects
           </h2>
         </div>
@@ -111,13 +111,14 @@ function ResumeHighlights() {
           <Link to="/resume" className="btn-primary">
             Full resume <ArrowUpRight size={15} />
           </Link>
-          <a href={RESUME_PDF} download className="btn-secondary">
-            <Download size={15} /> PDF
-          </a>
         </div>
       </Reveal>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-5">
+      <Reveal className="mt-6">
+        <ResumeDownload />
+      </Reveal>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-3 lg:mt-5 lg:gap-5">
         {entries.map((e, i) => (
           <Reveal key={e.title} delay={i * 0.06} className="h-full">
             <Link
@@ -126,13 +127,13 @@ function ResumeHighlights() {
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="eyebrow">{e.kind}</span>
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">{e.date}</span>
+                <span className="text-xs text-neutral-500">{e.date}</span>
               </div>
-              <h3 className="mt-3 text-[17px] font-semibold leading-snug text-neutral-900 dark:text-neutral-50">
+              <h3 className="mt-3 text-[17px] font-semibold leading-snug text-neutral-900">
                 {e.title}
               </h3>
               {e.subtitle && <p className="accent-text mt-1 text-sm font-medium">{e.subtitle}</p>}
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-neutral-600">
                 {e.summary ?? e.bullets[0]}
               </p>
               {e.tech && (
@@ -197,7 +198,7 @@ export default function Home() {
           >
             <div
               aria-hidden
-              className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-coral/25 blur-3xl dark:bg-azure/25"
+              className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-coral/25 blur-3xl"
             />
             <div className="relative">
               <div className="flex items-center gap-4">
@@ -208,16 +209,16 @@ export default function Home() {
                   height={56}
                   className="h-14 w-auto rounded-inner lg:hidden"
                 />
-                <p className="text-[15px] font-medium text-neutral-600 dark:text-neutral-300">{PROFILE.realName}</p>
+                <p className="text-[15px] font-medium text-neutral-600">{PROFILE.realName}</p>
               </div>
 
-              <h1 className="mt-3 font-serif text-[2.75rem] font-medium leading-[1.05] tracking-tight text-neutral-900 dark:text-neutral-50 sm:mt-4 sm:text-6xl">
+              <h1 className="mt-3 font-serif text-[2.75rem] font-medium leading-[1.05] tracking-tight text-neutral-900 sm:mt-4 sm:text-6xl">
                 {PROFILE.name}
               </h1>
-              <p className="mt-3 text-lg font-medium text-neutral-700 dark:text-neutral-200">
+              <p className="mt-3 text-lg font-medium text-neutral-700">
                 {PROFILE.school.course} student at <span className="accent-text">{PROFILE.school.short}</span>
               </p>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-500 dark:text-neutral-400 sm:text-base">
+              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-500 sm:text-base">
                 {PROFILE.bio}
               </p>
 
@@ -253,7 +254,7 @@ export default function Home() {
             <dl className="mt-4 space-y-2.5">
               {STACK.map((s) => (
                 <div key={s.group} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
-                  <dt className="w-28 shrink-0 text-sm text-neutral-500 dark:text-neutral-400">{s.group}</dt>
+                  <dt className="w-28 shrink-0 text-sm text-neutral-500">{s.group}</dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {s.items.map((t) => (
                       <span key={t} className="chip px-2.5 py-0.5 font-medium">
@@ -285,16 +286,16 @@ export default function Home() {
                 <li key={e.to}>
                   <Link
                     to={e.to}
-                    className="group flex items-center gap-3 rounded-inner p-2.5 transition-colors hover:bg-neutral-50 dark:hover:bg-white/5"
+                    className="group flex items-center gap-3 rounded-inner p-2.5 transition-colors hover:bg-neutral-50"
                   >
                     <span className="accent-tile h-9 w-9">
                       <e.icon size={17} strokeWidth={1.9} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+                      <span className="block text-sm font-semibold text-neutral-900">
                         {e.label}
                       </span>
-                      <span className="block truncate text-xs text-neutral-500 dark:text-neutral-400">{e.hint}</span>
+                      <span className="block truncate text-xs text-neutral-500">{e.hint}</span>
                     </span>
                     <ArrowUpRight
                       size={16}

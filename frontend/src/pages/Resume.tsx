@@ -8,7 +8,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+    <h2 className="font-serif text-2xl font-medium tracking-tight text-neutral-900">
       {children}
     </h2>
   )
@@ -18,14 +18,14 @@ function Entry({ entry }: { entry: ResumeEntry }) {
   return (
     <article className="card p-6 sm:p-7">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-        <h3 className="text-lg font-semibold leading-snug text-neutral-900 dark:text-neutral-50">{entry.title}</h3>
-        <p className="shrink-0 text-sm text-neutral-500 dark:text-neutral-400">{entry.date}</p>
+        <h3 className="text-lg font-semibold leading-snug text-neutral-900">{entry.title}</h3>
+        <p className="shrink-0 text-sm text-neutral-500">{entry.date}</p>
       </div>
 
       {(entry.subtitle || entry.location) && (
         <div className="mt-1 flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-6">
           {entry.subtitle && <p className="accent-text text-[15px] font-medium">{entry.subtitle}</p>}
-          {entry.location && <p className="shrink-0 text-sm text-neutral-500 dark:text-neutral-400">{entry.location}</p>}
+          {entry.location && <p className="shrink-0 text-sm text-neutral-500">{entry.location}</p>}
         </div>
       )}
 
@@ -37,7 +37,7 @@ function Entry({ entry }: { entry: ResumeEntry }) {
               href={l.href}
               target="_blank"
               rel="noreferrer"
-              className="group inline-flex items-center gap-0.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
+              className="group inline-flex items-center gap-0.5 text-sm font-medium text-neutral-600 hover:text-neutral-900"
             >
               {l.label}
               <ArrowUpRight
@@ -49,7 +49,7 @@ function Entry({ entry }: { entry: ResumeEntry }) {
         </div>
       )}
 
-      <ul className="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-neutral-600 marker:text-neutral-300 dark:text-neutral-300 dark:marker:text-neutral-600">
+      <ul className="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-neutral-600 marker:text-neutral-300">
         {entry.bullets.map((b) => (
           <li key={b}>{b}</li>
         ))}
@@ -89,14 +89,14 @@ export default function Resume() {
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="eyebrow">Resume</p>
-          <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-5xl">
-            {PROFILE.realName} <span className="text-neutral-400 dark:text-neutral-500">({PROFILE.name.split(' ')[0]})</span>
+          <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 sm:text-5xl">
+            {PROFILE.realName} <span className="text-neutral-400">({PROFILE.name.split(' ')[0]})</span>
           </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-neutral-600 dark:text-neutral-300">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-neutral-600">
             <span className="inline-flex items-center gap-1.5">
               <MapPin size={15} /> {PROFILE.location}
             </span>
-            <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-1.5 hover:text-neutral-900 dark:hover:text-white">
+            <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-1.5 hover:text-neutral-900">
               <Mail size={15} /> {EMAIL}
             </a>
           </div>

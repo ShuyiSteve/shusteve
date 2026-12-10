@@ -36,11 +36,11 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-paper-light dark:bg-paper-dark">
+    <div className="min-h-screen bg-paper-light">
       <div className="flex">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r hairline bg-white dark:bg-neutral-950 md:flex">
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r hairline bg-white md:flex">
           <div className="border-b hairline px-6 py-5">
-            <Link to="/admin" className="text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+            <Link to="/admin" className="text-base font-semibold tracking-tight text-neutral-900">
               shuSteve
             </Link>
             <p className="mt-0.5 text-xs text-neutral-400">Admin</p>
@@ -54,8 +54,8 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-inner px-3 py-2.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50'
-                      : 'text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50'
+                      ? 'bg-neutral-100 text-neutral-900'
+                      : 'text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900'
                   }`
                 }
               >
@@ -67,7 +67,7 @@ export default function AdminLayout() {
           <div className="space-y-1 border-t hairline p-3">
             <Link
               to="/"
-              className="flex items-center gap-3 rounded-inner px-3 py-2.5 text-sm font-medium text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+              className="flex items-center gap-3 rounded-inner px-3 py-2.5 text-sm font-medium text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
             >
               <ExternalLink size={17} strokeWidth={1.75} />
               View site
@@ -75,7 +75,7 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-inner px-3 py-2.5 text-sm font-medium text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+              className="flex w-full items-center gap-3 rounded-inner px-3 py-2.5 text-sm font-medium text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
             >
               <LogOut size={17} strokeWidth={1.75} />
               Log out
@@ -84,9 +84,9 @@ export default function AdminLayout() {
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 border-b hairline bg-white/90 backdrop-blur-xl dark:bg-neutral-950/90 md:hidden">
+          <header className="sticky top-0 z-30 border-b hairline bg-white/90 backdrop-blur-xl md:hidden">
             <div className="flex items-center justify-between px-4 py-3">
-              <Link to="/admin" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+              <Link to="/admin" className="text-sm font-semibold text-neutral-900">
                 shuSteve Admin
               </Link>
               <button type="button" onClick={handleLogout} className="text-sm text-neutral-500">
@@ -102,8 +102,8 @@ export default function AdminLayout() {
                   className={({ isActive }) =>
                     `whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium ${
                       isActive
-                        ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
-                        : 'text-neutral-500 dark:text-neutral-400'
+                        ? 'bg-neutral-900 text-white'
+                        : 'text-neutral-500'
                     }`
                   }
                 >

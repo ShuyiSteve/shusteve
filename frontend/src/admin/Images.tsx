@@ -97,8 +97,8 @@ export default function AdminImages() {
     <div>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Images</h1>
-          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">Images</h1>
+          <p className="mt-1 text-sm text-neutral-500">
             Every image file stored on the server.
           </p>
         </div>
@@ -114,27 +114,27 @@ export default function AdminImages() {
       </header>
 
       <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
-        <span className="rounded-full border hairline px-3 py-1 text-neutral-600 dark:text-neutral-300">
+        <span className="rounded-full border hairline px-3 py-1 text-neutral-600">
           {files.length} total
         </span>
-        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-400">
+        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700">
           {usedCount} in use
         </span>
-        <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-400">
+        <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-amber-700">
           {unusedCount} unused
         </span>
-        <label className="ml-auto flex cursor-pointer items-center gap-2 text-neutral-600 dark:text-neutral-300">
+        <label className="ml-auto flex cursor-pointer items-center gap-2 text-neutral-600">
           <input
             type="checkbox"
             checked={onlyUnused}
             onChange={(e) => setOnlyUnused(e.target.checked)}
-            className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700"
+            className="h-4 w-4 rounded border-neutral-300"
           />
           Unused only
         </label>
       </div>
 
-      {error && <p className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
 
       {visible.length === 0 ? (
         <div className="mt-8">
@@ -152,11 +152,11 @@ export default function AdminImages() {
           {visible.map((f) => (
             <li
               key={f.url}
-              className={`overflow-hidden rounded-card border bg-white dark:bg-neutral-900 ${
-                f.used ? 'hairline' : 'border-amber-300 dark:border-amber-900/70'
+              className={`overflow-hidden rounded-card border bg-white ${
+                f.used ? 'hairline' : 'border-amber-300'
               }`}
             >
-              <div className="relative aspect-[4/3] bg-neutral-100 dark:bg-neutral-800">
+              <div className="relative aspect-[4/3] bg-neutral-100">
                 <img src={f.url} alt={f.name} loading="lazy" className="h-full w-full object-cover" />
                 <span
                   className={`absolute right-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white ${
@@ -173,10 +173,10 @@ export default function AdminImages() {
                 </span>
               </div>
               <div className="p-4">
-                <p className="truncate text-xs text-neutral-500 dark:text-neutral-400" title={f.name}>
+                <p className="truncate text-xs text-neutral-500" title={f.name}>
                   {f.name}
                 </p>
-                <p className="mt-1 text-xs text-neutral-400 dark:text-neutral-500">
+                <p className="mt-1 text-xs text-neutral-400">
                   {formatSize(f.size)}, {formatDate(f.modifiedAt)}
                 </p>
                 <div className="mt-3 flex gap-2">

@@ -213,10 +213,10 @@ export default function PostEditor() {
     <div>
       <header className="flex items-center justify-between gap-4">
         <div>
-          <Link to="/admin/posts" className="inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-50">
+          <Link to="/admin/posts" className="inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900">
             <ArrowLeft size={15} /> All posts
           </Link>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-900">
             {isEdit ? 'Edit Post' : 'New Post'}
           </h1>
         </div>
@@ -321,19 +321,19 @@ export default function PostEditor() {
                   </button>
                 </div>
               )}
-              <p className="mt-2 text-xs text-neutral-400 dark:text-neutral-500">
+              <p className="mt-2 text-xs text-neutral-400">
                 JPG / PNG / WebP / GIF，最大 10MB。封面会被裁成 16:9，建议用 1920×1080。
               </p>
             </div>
           </div>
         </div>
 
-        {uploadError && <p className="text-sm text-red-600 dark:text-red-400">{uploadError}</p>}
+        {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
 
         {preview ? (
           <div className={card}>
             <div className="mb-4 border-b hairline pb-4">
-              <h2 className="font-serif text-2xl font-medium text-neutral-900 dark:text-neutral-50">{form.title || 'Untitled'}</h2>
+              <h2 className="font-serif text-2xl font-medium text-neutral-900">{form.title || 'Untitled'}</h2>
               <p className="mt-1 text-sm text-neutral-500">{form.description || 'No description'}</p>
             </div>
             <Markdown content={form.content || '*Nothing written yet.*'} />
@@ -341,7 +341,7 @@ export default function PostEditor() {
         ) : (
           <div className={card}>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <label htmlFor="content" className="block text-sm font-medium text-neutral-700 dark:text-neutral-200">
+              <label htmlFor="content" className="block text-sm font-medium text-neutral-700">
                 Content (Markdown) *
               </label>
               <div className="flex flex-wrap gap-2">
@@ -390,12 +390,12 @@ export default function PostEditor() {
               className={`${inputCls} font-mono text-sm leading-relaxed`}
             />
             {localImages.length > 0 && (
-              <p className="mt-2 rounded-inner border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+              <p className="mt-2 rounded-inner border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
                 Still on your computer: {localImages.map(fileNameOf).join(', ')}. Click <strong>Insert photo</strong> and
                 select these files, and each one will drop into its place.
               </p>
             )}
-            <p className="mt-2 text-xs text-neutral-400 dark:text-neutral-500">
+            <p className="mt-2 text-xs text-neutral-400">
               照片会插入到光标所在位置，写成 Markdown 语法 ![](/uploads/xxx.jpg)。换行后写 *斜体* 可以做图注。
             </p>
           </div>
@@ -408,12 +408,12 @@ export default function PostEditor() {
               type="checkbox"
               checked={form.published}
               onChange={(e) => set('published', e.target.checked)}
-              className="h-4 w-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900 dark:border-neutral-700"
+              className="h-4 w-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900"
             />
-            <span className="text-sm font-medium text-neutral-700 dark:text-neutral-200">Publish</span>
+            <span className="text-sm font-medium text-neutral-700">Publish</span>
           </label>
 
-          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p className="text-sm text-red-600">{error}</p>}
 
           <div className="flex gap-2">
             <Link to="/admin/posts" className={btnGhost}>Cancel</Link>

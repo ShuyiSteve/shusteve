@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Github, Menu, X } from 'lucide-react'
-import ThemeToggle from './ThemeToggle'
 import { GITHUB_URL } from '../config/links'
 
 const links = [
@@ -19,7 +18,7 @@ export default function Navbar() {
     // The header itself lets clicks through so the gutters beside the bar stay usable.
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40">
       <div className="px-3">
-        <div className="pointer-events-auto overflow-hidden rounded-card bg-coral shadow-lg shadow-neutral-900/10 dark:bg-azure dark:shadow-black/40">
+        <div className="pointer-events-auto overflow-hidden rounded-card bg-coral shadow-lg shadow-neutral-900/10">
           <nav className="flex h-14 items-center justify-between px-5" aria-label="Main navigation">
             <Link
               to="/"
@@ -57,7 +56,6 @@ export default function Navbar() {
               >
                 <Github size={17} strokeWidth={1.75} />
               </a>
-              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
