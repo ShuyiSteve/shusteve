@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -9,73 +10,61 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 
+	"shusteve/backend/middleware"
 	"shusteve/backend/models"
 )
 
-type loginInput struct {
-	Email    string `json:"email" binding:"required"`
-	Password string `json:"password" binding:"required"`
-}
+const sessionTTL = 72 * time.Hour
 
-// POST /api/auth/login
+// noUserHash is checked when the email is unknown, so that answer takes as long
+// as a wrong password does.
+var noUserHash, _ = bcrypt.GenerateFromPassword(nil, bcrypt.DefaultCost)
+
 func (a *App) Login(c *gin.Context) {
-	var in loginInput
+	var in struct{ Email, Password string }
 	if err := c.ShouldBindJSON(&in); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "email and password are required")
 		return
 	}
-
+	// The same answer for both mistakes, so nobody can test which emails exist.
 	var user models.User
-	if err := a.DB.Where("email = ?", strings.TrimSpace(in.Email)).First(&user).Error; err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid email or password"})
+	found := a.DB.First(&user, "email = ?", strings.TrimSpace(in.Email)).Error == nil
+	hash := noUserHash
+	if found {
+		hash = []byte(user.PasswordHash)
+	}
+	if bcrypt.CompareHashAndPassword(hash, []byte(in.Password)) != nil || !found {
+		fail(c, http.StatusUnauthorized, "wrong email or password")
 		return
 	}
-
-	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(in.Password)); err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid email or password"})
-		return
-	}
-
-	token, err := a.generateToken(&user)
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
+		Subject:   strconv.Itoa(int(user.ID)),
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(sessionTTL)),
+	}).SignedString(a.Config.JWTSecret)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create session"})
+		fail(c, http.StatusInternalServerError, "could not create a session")
 		return
 	}
-
-	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie("shusteve_token", token, int(a.Config.TokenTTL.Seconds()), "/", "", a.Config.CookieSecure, true)
-	c.JSON(http.StatusOK, gin.H{"id": user.ID, "email": user.Email})
+	a.setSession(c, token, int(sessionTTL.Seconds()))
+	c.JSON(http.StatusOK, user)
 }
 
-// POST /api/auth/logout
 func (a *App) Logout(c *gin.Context) {
-	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie("shusteve_token", "", -1, "/", "", a.Config.CookieSecure, true)
+	a.setSession(c, "", -1)
 	c.Status(http.StatusNoContent)
 }
 
-// GET /api/auth/me — returns the current admin (protected).
 func (a *App) Me(c *gin.Context) {
-	userID := c.GetUint("userID")
-	if userID == 0 {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
-		return
-	}
 	var user models.User
-	if err := a.DB.First(&user, userID).Error; err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+	if err := a.DB.First(&user, "id = ?", c.GetString(middleware.UserIDKey)).Error; err != nil {
+		fail(c, http.StatusUnauthorized, "sign in first")
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"id": user.ID, "email": user.Email})
+	c.JSON(http.StatusOK, user)
 }
 
-func (a *App) generateToken(user *models.User) (string, error) {
-	claims := jwt.MapClaims{
-		"sub":   float64(user.ID),
-		"email": user.Email,
-		"iat":   time.Now().Unix(),
-		"exp":   time.Now().Add(a.Config.TokenTTL).Unix(),
-	}
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString([]byte(a.Config.JWTSecret))
+// setSession uses an HttpOnly cookie, which scripts on the page cannot read.
+func (a *App) setSession(c *gin.Context, token string, maxAge int) {
+	c.SetSameSite(http.SameSiteLaxMode)
+	c.SetCookie(middleware.CookieName, token, maxAge, "/", "", a.Config.CookieSecure, true)
 }

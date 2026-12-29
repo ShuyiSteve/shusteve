@@ -1,51 +1,38 @@
 package controllers
 
 import (
+	"cmp"
 	"fmt"
+	"regexp"
 	"strings"
-
-	"gorm.io/gorm"
 
 	"shusteve/backend/models"
 )
 
-// slugify converts a title or user-provided slug into a URL-safe slug.
-func slugify(input string) string {
-	input = strings.ToLower(strings.TrimSpace(input))
-	var b strings.Builder
-	lastDash := false
-	for _, r := range input {
-		switch {
-		case (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9'):
-			b.WriteRune(r)
-			lastDash = false
-		case r == ' ' || r == '-' || r == '_' || r == '.' || r == '/':
-			if !lastDash {
-				b.WriteByte('-')
-				lastDash = true
-			}
-		}
-	}
-	return strings.Trim(b.String(), "-")
+var (
+	slugSeparators = regexp.MustCompile(`[\s\-_./]+`)
+	slugInvalid    = regexp.MustCompile(`[^a-z0-9-]`)
+	slugDashes     = regexp.MustCompile(`-+`)
+)
+
+func slugify(s string) string {
+	s = slugSeparators.ReplaceAllString(strings.ToLower(s), "-")
+	s = slugInvalid.ReplaceAllString(s, "")
+	return strings.Trim(slugDashes.ReplaceAllString(s, "-"), "-")
 }
 
-// uniqueSlug ensures the slug does not collide with an existing post by
-// appending a numeric suffix when necessary.
-func uniqueSlug(db *gorm.DB, base string, excludeID uint) string {
-	if base == "" {
-		base = "post"
-	}
-	candidate := base
+// chooseSlug returns the typed slug, else the one the post already has, else one
+// made from the title. "post" covers titles with no Latin letters. A number is
+// added when another post already uses the slug.
+func (a *App) chooseSlug(typed string, post *models.Post) string {
+	base := cmp.Or(slugify(typed), post.Slug, slugify(post.Title), "post")
+	slug := base
 	for i := 2; ; i++ {
-		var count int64
-		q := db.Model(&models.Post{}).Where("slug = ?", candidate)
-		if excludeID != 0 {
-			q = q.Where("id <> ?", excludeID)
+		var taken int64
+		a.DB.Model(&models.Post{}).Where("slug = ? AND id <> ?", slug, post.ID).Count(&taken)
+		if taken == 0 {
+			return slug
 		}
-		q.Count(&count)
-		if count == 0 {
-			return candidate
-		}
-		candidate = fmt.Sprintf("%s-%d", base, i)
+		slug = fmt.Sprintf("%s-%d", base, i)
 	}
 }

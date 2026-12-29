@@ -1,458 +1,187 @@
 # shuSteve
 
-Personal website for **Steven Wang** (Shuyi Wang) — a portfolio, blog and photography gallery, designed to be minimal, fast and easy to maintain without ever touching MySQL by hand.
+The code behind [shusteve.uk](https://shusteve.uk), the personal site of Steven Wang (Shuyi Wang).
 
-> **Design language:** ~50% Apple/Vercel minimalism, ~30% editorial magazine, ~20% Linear. Lots of whitespace, careful typography, large photography, hairline borders and subtle motion.
+It has a resume, a blog, a photo page, and a small admin area for writing posts and uploading pictures
+without touching the code. The front end is React and TypeScript, the API is Go (Gin and GORM), and
+everything is stored in MySQL.
 
----
-
-## ✨ Features
-
-- **Public site** — Home (profile at a glance), Blog, Photos (masonry + lightbox), About
-- **Profile in one file** — edit `frontend/src/config/profile.ts` to update name, school, location, bio, tech stack and interests everywhere
-- **Markdown blog** — write in the admin or upload a `.md` file, with categories, cover images, inline photos, reading time and drafts
-- **Photo gallery** with upload, metadata (title / location / date) and fullscreen lightbox
-- **Admin dashboard** at `/admin` with secure login and full CRUD for posts and photos
-- **Light / dark mode**, fully responsive (mobile → desktop)
-- **SEO + Open Graph**, lazy-loaded images, semantic/accessible markup
-- **Docker** for local and production, with Nginx + HTTPS-ready config
-
----
-
-## 🧰 Tech Stack
-
-| Layer    | Technology                                                                 |
-| -------- | -------------------------------------------------------------------------- |
-| Frontend | React, TypeScript, Vite, React Router, Tailwind CSS, Framer Motion, Lucide |
-| Backend  | Go, Gin, GORM                                                              |
-| Database | MySQL                                                                      |
-| Auth     | bcrypt password hashing + JWT in an HttpOnly cookie                        |
-| Deploy   | Docker, Docker Compose, Nginx, Let's Encrypt                               |
-
----
-
-## 🏗️ Architecture
+## How it fits together
 
 ```
-Browser
-   │
-   ▼
-Nginx  (React static files + /api/* proxy)
-   ├── /            → React (Vite build)
-   ├── /api/*       → Go + Gin
-   └── /uploads/*   → Go + Gin (or Object Storage later)
-                          │
-                          ▼
-                        GORM
-                          │
-                          ▼
-                        MySQL
+frontend/src/
+  config/        name, links and resume text
+  pages/         what visitors see
+  admin/         what only the owner sees
+  api.ts         fetch helpers and types
+  components.tsx layout, page titles, Markdown
+  index.css      all the styles, colours first
+backend/
+  cmd/api/       starts the server
+  config/        reads the environment variables
+  database/      connects to MySQL, creates the tables and the first admin
+  models/        User, Post, Photo
+  routes/        which URL goes to which handler
+  middleware/    the login check
+  controllers/   the handlers
+  storage/       uploaded images on disk
+deploy/          Nginx config for the server
 ```
 
-**Data flow (public):** React → REST API → Go/Gin → GORM → MySQL
-**Data flow (admin):** You → Admin dashboard → React → POST/PUT/DELETE → Go API → GORM → MySQL
+Saving a post is a good request to follow through the code. It arrives in `routes`, `middleware` checks
+the session cookie, a handler in `controllers` validates it, and `models` describes the row that ends up
+in MySQL. Images take the same path but finish in `storage`.
 
----
+## Running it locally
 
-## 📁 Project Structure
+You need Node 22.12 or newer, Go 1.26 or newer, and MySQL 8 or newer.
 
-```
-shuSteve/
-├── frontend/               React + TypeScript + Vite + Tailwind
-│   ├── public/             static files (images, favicon, og-image)
-│   └── src/
-│       ├── components/     Navbar, Footer, Layout, Markdown, Lightbox…
-│       ├── pages/          Home, Blog, BlogPost, Photos, About, 404
-│       ├── admin/          Admin dashboard (login + CRUD)
-│       ├── api/            typed API client
-│       ├── hooks/          auth, data fetching
-│       ├── config/         env-driven configuration + profile.ts (your personal info)
-│       └── types/          shared TypeScript types
-├── backend/                Go + Gin + GORM
-│   ├── cmd/api/main.go     entrypoint
-│   ├── config/             env config
-│   ├── database/           connection, migrations, seeding
-│   ├── models/             User, Post, Photo, Vlog
-│   ├── controllers/        HTTP handlers
-│   ├── middleware/         auth (JWT) + CORS
-│   ├── storage/            storage abstraction (local now, S3/R2 later)
-│   ├── routes/             route wiring
-│   └── uploads/            local uploaded photos (gitignored)
-├── deploy/
-│   └── nginx.conf          production Nginx (HTTPS + proxy)
-├── docker-compose.yml      full local stack
-├── docker-compose.prod.yml production services (backend + MySQL)
-└── .env.example            root env template for Docker Compose
-```
-
----
-
-## ✅ Requirements
-
-- **Node.js** ≥ 20
-- **Go** ≥ 1.24
-- **MySQL** ≥ 8 (or Docker)
-- **Docker + Docker Compose** (optional, but recommended)
-
----
-
-## 🚀 Local Development
-
-### Option A — Docker Compose (simplest)
+Create the database and its user:
 
 ```bash
-cd shuSteve
-cp .env.example .env        # edit the passwords/secret first
-docker compose up -d --build
-```
-
-Then open:
-
-- **Website:** http://localhost:3000
-- **Admin:** http://localhost:3000/admin
-- **API:** http://localhost:8080/api/health
-- **MySQL:** localhost:3307 (user `shusteve`)
-
-To stop:
-
-```bash
-docker compose down          # keep data
-docker compose down -v       # remove database + uploads volumes too
-```
-
-### Option B — Run manually (no Docker)
-
-You need a running MySQL server first (see MySQL Setup below).
-
-**1. Backend**
-
-```bash
-cd backend
-cp .env.example .env         # edit DB credentials + secrets
-go mod download
-go run ./cmd/api
-# → listening on :8080
-```
-
-**2. Frontend** (new terminal)
-
-```bash
-cd frontend
-cp .env.example .env         # optional
-npm install
-npm run dev
-# → http://localhost:5173
-```
-
-Vite proxies `/api` and `/uploads` to the backend automatically, so you never
-hit CORS in development.
-
----
-
-## 🐬 MySQL Setup (manual, Homebrew example)
-
-```bash
-brew install mysql
-brew services start mysql
-
-# Create the database and user (match backend/.env)
-mysql -uroot <<'SQL'
-CREATE DATABASE IF NOT EXISTS shusteve CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS 'shusteve'@'localhost' IDENTIFIED BY 'shusteve_password';
-GRANT ALL PRIVILEGES ON shusteve.* TO 'shusteve'@'localhost';
-FLUSH PRIVILEGES;
+mysql -uroot -p <<'SQL'
+CREATE DATABASE shusteve CHARACTER SET utf8mb4;
+CREATE USER 'shusteve'@'localhost' IDENTIFIED BY 'pick_a_password';
+GRANT ALL ON shusteve.* TO 'shusteve'@'localhost';
 SQL
 ```
 
-Tables (`users`, `posts`, `photos`, `vlogs`) are created automatically by GORM
-on first boot — no manual SQL needed.
-
----
-
-## 🔐 Environment Variables
-
-Secrets must never be hardcoded. Every service reads from environment variables.
-
-### Backend (`backend/.env`)
-
-| Variable                                                      | Description                                                  |
-| ------------------------------------------------------------- | ------------------------------------------------------------ |
-| `PORT`                                                        | API port (default `8080`)                                    |
-| `GIN_MODE`                                                    | `debug` or `release`                                         |
-| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | MySQL connection                                             |
-| `JWT_SECRET`                                                  | secret used to sign sessions — use `openssl rand -base64 48` |
-| `TOKEN_TTL_HOURS`                                             | session length (default `72`)                                |
-| `ADMIN_EMAIL`                                                 | initial admin email (first boot only)                        |
-| `ADMIN_PASSWORD`                                              | initial admin password (first boot only)                     |
-| `COOKIE_SECURE`                                               | `false` locally, `true` over HTTPS                           |
-| `ALLOWED_ORIGIN`                                              | allowed CORS origin                                          |
-| `UPLOAD_DIR`                                                  | where uploaded photos are stored                             |
-| `MAX_UPLOAD_MB`                                               | max upload size                                              |
-| `SEED_DATA`                                                   | `true` seeds placeholder content on first boot               |
-
-### Frontend (`frontend/.env`)
-
-| Variable            | Description                     |
-| ------------------- | ------------------------------- |
-| `VITE_API_BASE_URL` | leave empty in dev (uses proxy) |
-| `VITE_SITE_URL`     | canonical site URL (SEO)        |
-| `VITE_GITHUB_URL`   | your GitHub profile             |
-| `VITE_EMAIL`        | your contact email              |
-
----
-
-## 👤 Admin Account Setup
-
-The admin account is created **automatically on first boot** from
-`ADMIN_EMAIL` and `ADMIN_PASSWORD`. The password is bcrypt-hashed before it is
-written to MySQL. It is never created again on subsequent starts, so you can
-safely remove `ADMIN_PASSWORD` afterwards if you like.
-
-1. Set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` in `backend/.env` (or the
-   root `.env` for Docker).
-2. Start the backend once.
-3. Open `/admin/login` and sign in.
-
-> ⚠️ Change the default credentials before exposing the site publicly.
-
----
-
-## 🖥️ Using the Admin Dashboard
-
-Open `http://localhost:5173/admin` (manual dev) or `http://localhost:3000/admin`
-(Docker).
-
-### Publish a blog post
-
-1. **Dashboard → Blog Posts → New Post**
-2. Write in the editor, or click **Upload .md** to load a Markdown file. Front matter (`title`, `description`, `category`) or a leading `# heading` fills in the title.
-3. Click **Insert photo** to add images at the cursor. If an uploaded `.md` points at images on your computer, the editor lists them. Select those files with **Insert photo** and each one drops into its place.
-4. Add a cover image and category if you like (toggle **Preview** to check it).
-5. Tick **Publish** and click **Publish post**. Leave it unticked to **Save draft**.
-
-### Upload a photo
-
-1. **Photos → Upload photo**
-2. Choose an image (JPG/PNG/WebP, ≤ 10 MB).
-3. Add Title, Location and Date.
-4. Click **Upload photo**.
-
-Everything is written to MySQL automatically — you never touch SQL again.
-
----
-
-## 🖼️ Replacing Your Profile Photo
-
-- **Location:** `frontend/public/images/profile.jpg`
-- **Filename:** keep `profile.jpg` (or update `src/pages/Home.tsx`)
-- **Recommended size:** 1200 × 1500 px
-- **Recommended ratio:** 4:5 portrait (editorial)
-- **How to replace:** overwrite the file, then rebuild/re-run the frontend.
-
-The favicon (`frontend/public/favicon.png`) and Open Graph image
-(`frontend/public/images/og-image.png`) can be replaced the same way.
-
----
-
-## 🔗 Changing Social Links
-
-Edit `frontend/.env`:
-
-```env
-VITE_GITHUB_URL=https://github.com/your-username
-VITE_EMAIL=shuyi1120@outlook.com
-```
-
-These are read at **build time**, so restart `npm run dev` or rebuild after
-changing them.
-
----
-
-## 🐳 Docker
+Start the API:
 
 ```bash
-docker compose up -d --build      # start everything
-docker compose logs -f backend    # follow backend logs
-docker compose down               # stop
-```
-
-- `frontend` → Nginx on `:3000` (serves React + proxies `/api`, `/uploads`)
-- `backend` → Go API on `:8080`
-- `mysql` → MySQL on `:3307` (host) / `3306` (internal)
-
----
-
-## 🛠️ Build
-
-```bash
-# Frontend
-cd frontend
-npm run build          # outputs to frontend/dist
-
-# Backend
 cd backend
-go build ./...         # compiles all packages
-go build -o shusteve-api ./cmd/api
+cp .env.example .env    # fill in the database password, JWT_SECRET and admin login
+go run ./cmd/api
 ```
 
----
-
-## 🌍 Production Deployment (Ubuntu + Docker + Nginx)
-
-### 0. Buy a domain
-
-- **shusteve.uk** (Namecheap, Porkbun, Cloudflare)
-- **shusteve.dev** / **stevewang.dev** (cheap `.dev` TLDs)
-
-### 1. Connect to your server
+Then the site, in a second terminal:
 
 ```bash
-ssh root@YOUR_SERVER_IP
+cd frontend
+npm install
+npm run dev
 ```
 
-### 2. Install Docker
+The site is at http://localhost:5173 and the admin area at http://localhost:5173/admin. Tables are
+created on the first start, along with one admin account from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+Changing those two later does not change the account.
+
+### With Docker instead
+
+The Nginx container expects a certificate in `certs/`. A self-signed one is enough at home:
 
 ```bash
-curl -fsSL https://get.docker.com | sh
-systemctl enable --now docker
+cp .env.example .env    # fill in the passwords and JWT_SECRET
+mkdir -p certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=localhost" \
+  -keyout certs/origin.key -out certs/origin.crt
+docker compose up -d --build
 ```
 
-### 3. Clone the project
+The site is then at http://localhost:3000. `docker compose down` stops it and keeps the data.
+Adding `-v` deletes the database and the uploaded images too.
+
+## Settings
+
+The API reads these from `backend/.env`, or from the root `.env` when it runs in Docker.
+
+| Variable | What it does |
+| --- | --- |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | the MySQL connection |
+| `JWT_SECRET` | signs the login sessions, at least 32 characters (`openssl rand -base64 48`) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the first admin account |
+| `COOKIE_SECURE` | `true` when the site is on HTTPS |
+| `UPLOAD_DIR` | where uploaded images go |
+| `PORT`, `GIN_MODE` | `8080` and `debug` unless set |
+
+The front end has two optional ones in `frontend/.env`: `VITE_GITHUB_URL` and `VITE_EMAIL`. They are
+baked in at build time, so rebuild after changing them.
+
+## Changing what's on the site
+
+Posts are written in Markdown under **Posts**. An existing `.md` file can be opened there too, and the
+editor points out any images that still need uploading. A post stays a draft until **Published** is
+ticked.
+
+**Photos** fills the photo page. **Images** lists every uploaded file and shows which ones are unused.
+Uploads can be JPG, PNG, WebP or GIF, up to 10 MB. The GPS position and other camera data are removed
+on the way in.
+
+The resume is in `frontend/src/config/resume.ts`. The home page portrait is three images that move apart
+with the pointer: `hero-sky.jpg`, `hero-bank.webp` and `hero-person.webp`, all in
+`frontend/public/images/`. Replacements need the same framing.
+
+## Checks
 
 ```bash
-apt install -y git
-git clone https://github.com/your-username/shusteve.git /opt/shusteve
-cd /opt/shusteve
+cd frontend && npm test && npm run build
 ```
-
-### 4. Configure production `.env`
 
 ```bash
-cp .env.example .env
-nano .env
+cd backend && go vet ./... && go test ./...
 ```
 
-Set strong `MYSQL_ROOT_PASSWORD`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`,
-`ADMIN_PASSWORD`, and `DOMAIN=shusteve.uk`.
+## Going live
 
-### 5. Start the production services
+These steps are for an Ubuntu server with Docker, Node and Nginx installed, and a domain that already
+points to it. `shusteve.uk` also appears in `deploy/nginx.conf` and `frontend/index.html`, so change it
+there if you use another domain.
+
+Clone the repository to `/opt/shusteve`, copy `.env.example` to `.env`, and give every password and
+`JWT_SECRET` a new value. Then start MySQL and the API, which only listen on the server itself:
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-This starts **MySQL** and the **Go backend** bound to `127.0.0.1` only.
-
-### 6. Build the React app and install Nginx
+Build the site and put it where Nginx looks for it:
 
 ```bash
-apt install -y nginx
-cd /opt/shusteve/frontend
+cd frontend
 npm ci && npm run build
-mkdir -p /var/www/shusteve
-cp -r dist/* /var/www/shusteve/
-
-cp /opt/shusteve/deploy/nginx.conf /etc/nginx/sites-available/shusteve
-# edit the server_name lines to your real domain
-ln -s /etc/nginx/sites-available/shusteve /etc/nginx/sites-enabled/
-nginx -t && systemctl reload nginx
+sudo mkdir -p /var/www/shusteve
+sudo cp -r dist/* /var/www/shusteve/
+cd ..
 ```
 
-### 7. Point DNS
-
-Create an `A` record for `@` (and optionally `www`) → your server's IPv4.
-If you have IPv6, add an `AAAA` record too.
-
-### 8. Enable HTTPS with Let's Encrypt
+Get the certificate before enabling the config, because Nginx will not start without it:
 
 ```bash
-apt install -y certbot python3-certbot-nginx
-mkdir -p /var/www/certbot
-certbot --nginx -d shusteve.uk -d www.shusteve.uk
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot certonly --nginx -d shusteve.uk -d www.shusteve.uk
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/shusteve
+sudo ln -s /etc/nginx/sites-available/shusteve /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Certbot fetches certificates and updates Nginx so that
-`http://shusteve.uk` → **301** → `https://shusteve.uk`.
+### Backups
 
----
-
-## 🧭 DNS Cheat Sheet
-
-| Record  | Name  | Value                   | Purpose                              |
-| ------- | ----- | ----------------------- | ------------------------------------ |
-| `A`     | `@`   | server IPv4             | point the root domain to your server |
-| `AAAA`  | `@`   | server IPv6             | IPv6 version of the above            |
-| `CNAME` | `www` | `shusteve.uk`           | alias `www` to the root domain       |
-| `NS`    | `@`   | registrar's nameservers | usually managed automatically        |
-
----
-
-## 💾 Backup & Restore
-
-### Database (posts, photos metadata, vlogs, user)
+Two things need saving, the database and the uploaded images:
 
 ```bash
-# Backup
-docker compose exec -T mysql sh -c \
-  'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" shusteve' > backup-$(date +%F).sql
-
-# Restore
-cat backup-YYYY-MM-DD.sql | docker compose exec -T mysql sh -c \
-  'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" shusteve'
+docker compose -f docker-compose.prod.yml exec -T mysql \
+  sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > backup.sql
+docker compose -f docker-compose.prod.yml cp backend:/app/uploads ./uploads-backup
 ```
 
-Or against a local MySQL install:
+## Security
 
-```bash
-mysqldump -u shusteve -p shusteve > backup.sql
-mysql -u shusteve -p shusteve < backup.sql
-```
+- Every database query is parameterised, so input is never read as SQL.
+- Passwords are hashed with bcrypt. The session is a signed cookie that scripts cannot read and other
+  sites cannot use to post.
+- Everything under `/api/admin` goes through the login check.
+- Uploads are recognised by their contents, not their names, and saved under a new name, without the
+  location a phone puts in its photos.
+- Raw HTML in a post is shown as text.
+- Nginx slows down repeated login attempts and sends a Content-Security-Policy.
 
-Schedule it with cron, e.g. daily at 03:00:
+Keep `.env` and `certs/` out of Git. Both are ignored already. If a key does get committed, replace it:
+deleting the file leaves it in the history.
 
-```cron
-0 3 * * * /opt/shusteve/backup.sh
-```
+## When something breaks
 
-### Uploaded photos
-
-Photos live in the `uploads_data` Docker volume (`backend/uploads/` when local).
-Back them up by copying the directory:
-
-```bash
-tar -czf uploads-backup-$(date +%F).tar.gz -C backend uploads
-```
-
-> **When you migrate to Object Storage (Cloudflare R2 / AWS S3):** the storage
-> code is already behind a `Storage` interface (`backend/storage/storage.go`).
-> Implement `Save` / `Delete` against your provider, swap `LocalStorage` in
-> `main.go`, and enable bucket versioning/lifecycle rules for backups.
-
----
-
-## 🔒 Security Notes
-
-- Passwords are **bcrypt-hashed**; sessions are signed **JWTs in HttpOnly cookies** (`Secure` + `SameSite=Lax` in production).
-- All `/api/admin/*` routes require a valid token.
-- Input is validated server-side; slugs are sanitized and unique.
-- Uploads are size-limited and MIME-sniffed (JPG/PNG/WebP/GIF only).
-- CORS uses a specific origin + credentials (never `*`).
-- Secrets come only from environment variables — never committed to Git.
-
----
-
-## 🧹 Troubleshooting
-
-| Problem                             | Fix                                                                        |
-| ----------------------------------- | -------------------------------------------------------------------------- |
-| `Access denied for user 'shusteve'` | Check `DB_USER`/`DB_PASSWORD` in `.env` and that the MySQL user exists.    |
-| Port already in use                 | Change `PORT`, `BACKEND_PORT` or `FRONTEND_PORT`.                          |
-| Backend can't reach MySQL           | In Docker use `DB_HOST=mysql`; locally use `127.0.0.1`.                    |
-| Images don't load                   | Confirm the backend is running and serving `/uploads`.                     |
-| Login fails after restart           | The admin is created only on first boot; use the credentials you set then. |
-
----
-
-## 📄 License
-
-Personal project — do whatever you like with it.
+- **`Access denied for user 'shusteve'`**: the password in `.env` is not the one MySQL has for that user.
+- **`JWT_SECRET must be at least 32 characters`**: it is empty or too short.
+- **Pages load but posts and photos don't**: the API is not running. Look at its terminal, or at
+  `docker compose logs backend`.
+- **Signing in works but doesn't stick**: `COOKIE_SECURE` is `true` on a plain HTTP address.

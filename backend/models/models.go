@@ -6,8 +6,8 @@ type User struct {
 	ID           uint      `gorm:"primaryKey" json:"id"`
 	Email        string    `gorm:"uniqueIndex;size:255;not null" json:"email"`
 	PasswordHash string    `gorm:"size:255;not null" json:"-"`
-	CreatedAt    time.Time `json:"createdAt"`
-	UpdatedAt    time.Time `json:"updatedAt"`
+	CreatedAt    time.Time `json:"-"`
+	UpdatedAt    time.Time `json:"-"`
 }
 
 type Post struct {
@@ -32,15 +32,4 @@ type Photo struct {
 	TakenAt     *time.Time `json:"takenAt"`
 	CreatedAt   time.Time  `json:"createdAt"`
 	UpdatedAt   time.Time  `json:"updatedAt"`
-}
-
-type Vlog struct {
-	ID           uint       `gorm:"primaryKey" json:"id"`
-	Title        string     `gorm:"size:255;not null" json:"title"`
-	Description  string     `gorm:"type:text" json:"description"`
-	YouTubeURL   string     `gorm:"size:512;not null" json:"youtubeUrl"`
-	ThumbnailURL string     `gorm:"size:512" json:"thumbnailUrl"`
-	PublishedAt  *time.Time `json:"publishedAt"`
-	CreatedAt    time.Time  `json:"createdAt"`
-	UpdatedAt    time.Time  `json:"updatedAt"`
 }

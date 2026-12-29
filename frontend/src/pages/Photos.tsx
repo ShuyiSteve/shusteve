@@ -1,69 +1,50 @@
 import { useState } from 'react'
-import Container from '../components/Container'
-import EmptyState from '../components/EmptyState'
-import PhotoLightbox from '../components/PhotoLightbox'
-import Spinner from '../components/Spinner'
-import { useFetch } from '../hooks/useFetch'
-import { usePageMeta } from '../hooks/usePageMeta'
-import type { Photo } from '../types'
+import { formatDate, useFetch, type Photo } from '../api'
+import { showModal, usePageMeta } from '../components'
 
 export default function Photos() {
-  usePageMeta('Photos', 'Photography by Steven Wang — travel, London, university and daily life.')
-  const { data, loading, error } = useFetch<Photo[]>('/api/photos')
-  const [index, setIndex] = useState<number | null>(null)
+  usePageMeta('Photos', 'Photos by Steven Wang, mostly from London and on the road.')
+  const { data: photos = [], error } = useFetch<Photo[]>('/photos')
+  const [index, setIndex] = useState(-1)
+  const open = photos[index]
+  const step = (by: number) => setIndex((index + by + photos.length) % photos.length)
 
   return (
-    <Container className="py-14 sm:py-20">
-      <header className="max-w-2xl">
-        <p className="eyebrow">Gallery</p>
-        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 sm:text-5xl">
-          Photos
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-neutral-500">
-          Travel, London, university and daily life — a slowly growing collection.
-        </p>
-      </header>
-
-      <div className="mt-12">
-        {loading && <Spinner label="Loading photos…" />}
-        {error && <EmptyState title="Couldn't load photos" hint={error} />}
-        {!loading && !error && data && data.length === 0 && (
-          <EmptyState title="No photos yet" hint="New photographs will appear here soon." />
-        )}
-        {!loading && !error && data && data.length > 0 && (
-          <div className="masonry">
-            {data.map((photo, i) => (
-              <button
-                key={photo.id}
-                type="button"
-                onClick={() => setIndex(i)}
-                className="group block w-full overflow-hidden rounded-card border hairline bg-white text-left"
-              >
-                <div className="overflow-hidden bg-neutral-100">
-                  <img
-                    src={photo.imageUrl}
-                    alt={photo.title || photo.description || 'Photo'}
-                    loading="lazy"
-                    className="h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
-                {(photo.title || photo.location) && (
-                  <div className="px-4 py-3">
-                    {photo.title && (
-                      <p className="text-sm font-medium text-neutral-800">{photo.title}</p>
-                    )}
-                    {photo.location && (
-                      <p className="mt-0.5 text-xs text-neutral-500">{photo.location}</p>
-                    )}
-                  </div>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
+    <>
+      {error && <p className="page" role="alert">The photos didn’t load. {error}</p>}
+      <div className="gallery">
+        {photos.map((p, i) => (
+          <button key={p.id} type="button" onClick={() => setIndex(i)}>
+            <img src={p.imageUrl} alt={p.title || p.description || `Photo ${i + 1}`} loading="lazy" />
+          </button>
+        ))}
       </div>
 
-      <PhotoLightbox photos={data ?? []} index={index} onClose={() => setIndex(null)} onNavigate={setIndex} />
-    </Container>
+      {open && (
+        <dialog
+          ref={showModal}
+          className="lightbox"
+          aria-label={open.title || 'Photo'}
+          onClose={() => setIndex(-1)}
+          onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') step(-1)
+            if (e.key === 'ArrowRight') step(1)
+          }}
+        >
+          <img src={open.imageUrl} alt={open.title || open.description || 'Photo'} />
+          <form method="dialog">
+            <p>
+              <strong>{open.title}</strong>{' '}
+              {[open.location, open.takenAt && formatDate(open.takenAt, { month: 'long', year: 'numeric' })].filter(Boolean).join(', ')}
+              {open.description && <><br />{open.description}</>}
+            </p>
+            <button type="button" onClick={() => step(-1)}>Previous</button>
+            <button type="button" onClick={() => step(1)}>Next</button>
+            <button>Close</button>
+          </form>
+        </dialog>
+      )}
+    </>
   )
 }

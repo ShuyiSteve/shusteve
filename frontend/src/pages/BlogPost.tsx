@@ -1,84 +1,31 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
-import Container from '../components/Container'
-import Markdown from '../components/Markdown'
-import Spinner from '../components/Spinner'
-import { useFetch } from '../hooks/useFetch'
-import { usePageMeta } from '../hooks/usePageMeta'
-import { readingTime } from '../hooks/useReadingTime'
-import type { Post } from '../types'
+import { formatDate, useFetch, type Post } from '../api'
+import { Markdown, usePageMeta } from '../components'
+
+// Chinese has no spaces between words, so its characters are counted on their own.
+const HAN = /\p{Script=Han}/gu
+
+function readingMinutes(text: string) {
+  const characters = text.match(HAN)?.length ?? 0
+  const words = text.replace(HAN, ' ').split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.round(words / 220 + characters / 400))
+}
 
 export default function BlogPost() {
-  const { slug } = useParams<{ slug: string }>()
-  const { data: post, loading, error } = useFetch<Post>(`/api/posts/${slug}`)
-  usePageMeta(post?.title ?? 'Blog', post?.description)
-
-  if (loading) {
-    return (
-      <Container className="py-24">
-        <Spinner label="Loading post…" />
-      </Container>
-    )
-  }
-
-  if (error || !post) {
-    return (
-      <Container className="py-24">
-        <p className="font-serif text-4xl font-medium text-neutral-900">Post not found</p>
-        <p className="mt-3 text-neutral-500">
-          It may have been unpublished or moved.
-        </p>
-        <Link
-          to="/blog"
-          className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-neutral-700"
-        >
-          <ArrowLeft size={15} /> All posts
-        </Link>
-      </Container>
-    )
-  }
-
-  const date = new Date(post.createdAt)
+  const { slug } = useParams()
+  const { data: post, error } = useFetch<Post>(`/posts/${slug}`)
+  usePageMeta(post?.title ?? 'Blog', post?.description ?? '')
 
   return (
-    <Container className="py-14 sm:py-20">
-      <article className="mx-auto max-w-2xl">
-        <Link
-          to="/blog"
-          className="inline-flex items-center gap-2 text-sm font-medium text-neutral-500 transition-colors hover:text-neutral-900"
-        >
-          <ArrowLeft size={15} /> All posts
-        </Link>
-
-        <header className="mt-8">
-          {post.category && (
-            <span className="rounded-full border hairline px-3 py-1 text-xs font-medium text-neutral-600">
-              {post.category}
-            </span>
-          )}
-          <h1 className="mt-4 font-serif text-4xl font-medium leading-tight tracking-tight text-neutral-900 sm:text-5xl">
-            {post.title}
-          </h1>
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500">
-            <span>
-              {date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })}
-            </span>
-            <span>{readingTime(post.content)} min read</span>
-          </div>
-        </header>
-
-        {post.coverImageUrl && (
-          <img
-            src={post.coverImageUrl}
-            alt={post.title}
-            className="mt-10 h-auto w-full rounded-card"
-          />
-        )}
-
-        <div className="mt-10">
-          <Markdown content={post.content} />
-        </div>
-      </article>
-    </Container>
+    <article className="post">
+      <header>
+        <h1>{error ? 'This post isn’t here' : post?.title}</h1>
+        {post && <p>{formatDate(post.createdAt)}, {readingMinutes(post.content)} min read</p>}
+        {error && <p>It may have moved or been unpublished.</p>}
+      </header>
+      {post?.coverImageUrl && <img className="cover" src={post.coverImageUrl} alt="" />}
+      {post && <Markdown>{post.content}</Markdown>}
+      <p><Link to="/blog">All posts</Link></p>
+    </article>
   )
 }

@@ -5,10 +5,10 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME:-shusteve}
       MYSQL_USER: ${DB_USER:-shusteve}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-shusteve_password}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
     volumes:
       - mysql_data:/var/lib/mysql
     ports:
@@ -31,17 +31,13 @@ services:
       DB_HOST: mysql
       DB_PORT: "3306"
       DB_USER: ${DB_USER:-shusteve}
-      DB_PASSWORD: ${DB_PASSWORD:-shusteve_password}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       DB_NAME: ${DB_NAME:-shusteve}
-      JWT_SECRET: ${JWT_SECRET:-change_me}
-      TOKEN_TTL_HOURS: "72"
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@shusteve.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change_me}
-      COOKIE_SECURE: "false"
-      ALLOWED_ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false} # true when the site is served over HTTPS
       UPLOAD_DIR: /app/uploads
-      MAX_UPLOAD_MB: "10"
-      SEED_DATA: "true"
     volumes:
       - uploads_data:/app/uploads
     ports:
@@ -51,7 +47,6 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_SITE_URL: ${VITE_SITE_URL:-}
         VITE_GITHUB_URL: ${VITE_GITHUB_URL:-}
         VITE_EMAIL: ${VITE_EMAIL:-}
     restart: unless-stopped

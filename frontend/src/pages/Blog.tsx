@@ -1,73 +1,39 @@
-import { useMemo, useState } from 'react'
-import Container from '../components/Container'
-import EmptyState from '../components/EmptyState'
-import PostCard from '../components/PostCard'
-import Spinner from '../components/Spinner'
-import { useFetch } from '../hooks/useFetch'
-import { usePageMeta } from '../hooks/usePageMeta'
-import type { Post } from '../types'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { formatDate, useFetch, type Post } from '../api'
+import { usePageMeta } from '../components'
 
 export default function Blog() {
-  usePageMeta('Blog', 'Thoughts on programming, computer science, university and life.')
-  const { data, loading, error } = useFetch<Post[]>('/api/posts')
-  const [category, setCategory] = useState<string>('All')
-
-  const categories = useMemo(() => {
-    const set = new Set<string>()
-    data?.forEach((p) => p.category && set.add(p.category))
-    return ['All', ...Array.from(set)]
-  }, [data])
-
-  const filtered = useMemo(() => {
-    if (!data) return []
-    return category === 'All' ? data : data.filter((p) => p.category === category)
-  }, [data, category])
+  usePageMeta('Blog', 'Steven Wang writes about programming, university and side projects.')
+  const { data: posts, error } = useFetch<Post[]>('/posts')
+  const [category, setCategory] = useState('')
+  const categories = [...new Set(posts?.map((p) => p.category).filter(Boolean))]
 
   return (
-    <Container className="py-14 sm:py-20">
-      <header className="max-w-2xl">
-        <p className="eyebrow">Writing</p>
-        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-neutral-900 sm:text-5xl">
-          Blog
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-neutral-500">
-          Notes on programming, computer science, university, projects and whatever I'm thinking about.
-        </p>
-      </header>
-
-      {categories.length > 1 && (
-        <div className="mt-10 flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCategory(c)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-                category === c
-                  ? 'border-neutral-900 bg-neutral-900 text-white'
-                  : 'hairline text-neutral-600 hover:bg-neutral-100'
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-12">
-        {loading && <Spinner label="Loading posts…" />}
-        {error && <EmptyState title="Couldn't load posts" hint={error} />}
-        {!loading && !error && filtered.length === 0 && (
-          <EmptyState title="No posts yet" hint="Check back soon — the first post is on its way." />
-        )}
-        {!loading && !error && filtered.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((post) => (
-              <PostCard key={post.id} post={post} />
+    <>
+      <div className="page">
+        {error && <p role="alert">The posts didn’t load. {error}</p>}
+        {posts?.length === 0 && <p>Nothing published yet.</p>}
+        {categories.length > 1 && (
+          <p className="filters">
+            {['', ...categories].map((c) => (
+              <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)}>
+                {c || 'All'}
+              </button>
             ))}
-          </div>
+          </p>
         )}
+        {posts?.filter((p) => !category || p.category === category).map((p) => (
+          <Link key={p.id} to={`/blog/${p.slug}`} className="post-link">
+            <time dateTime={p.createdAt}>{formatDate(p.createdAt)}</time>
+            <div>
+              <h2>{p.title}</h2>
+              {p.description && <p>{p.description}</p>}
+            </div>
+            {p.coverImageUrl && <img src={p.coverImageUrl} alt="" loading="lazy" />}
+          </Link>
+        ))}
       </div>
-    </Container>
+    </>
   )
 }

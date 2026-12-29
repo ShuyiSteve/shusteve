@@ -1,17 +1,26 @@
+// Package storage keeps the uploaded images in one folder on disk.
 package storage
 
 import (
+	"errors"
 	"fmt"
 	"io"
-	"mime/multipart"
+	"io/fs"
+	"net/http"
 	"os"
-	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 )
 
-// File describes one stored object, regardless of where it physically lives.
+const URLPrefix = "/uploads/"
+
+var ErrNotImage = errors.New("use a JPG, PNG, WebP or GIF image")
+
+var imageTypes = map[string]string{
+	"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif",
+}
+
 type File struct {
 	Name       string    `json:"name"`
 	URL        string    `json:"url"`
@@ -19,90 +28,70 @@ type File struct {
 	ModifiedAt time.Time `json:"modifiedAt"`
 }
 
-// Storage abstracts where uploaded files live so the backend can later be
-// switched to Cloudflare R2, AWS S3 or another object store without touching
-// the controllers.
-type Storage interface {
-	Save(file multipart.File, header *multipart.FileHeader) (url string, err error)
-	Delete(url string) error
-	List() ([]File, error)
-}
+// Local uses os.Root, so no file name can reach outside its folder.
+type Local struct{ root *os.Root }
 
-// LocalStorage stores files on the local filesystem under a directory and
-// exposes them at the /uploads/* URL path.
-type LocalStorage struct {
-	dir string
-}
-
-func NewLocalStorage(dir string) (*LocalStorage, error) {
+func NewLocal(dir string) (*Local, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, fmt.Errorf("create upload dir: %w", err)
+		return nil, err
 	}
-	return &LocalStorage{dir: dir}, nil
+	root, err := os.OpenRoot(dir)
+	return &Local{root}, err
 }
 
-func (s *LocalStorage) Save(file multipart.File, header *multipart.FileHeader) (string, error) {
-	ext := strings.ToLower(filepath.Ext(header.Filename))
-	if ext == "" || len(ext) > 5 {
-		ext = ".jpg"
-	}
-	name := fmt.Sprintf("%d%s", time.Now().UnixNano(), ext)
-	dst, err := os.Create(filepath.Join(s.dir, name))
+// Save stores an image and returns its public URL. The type and extension come
+// from the bytes, never from the name the browser sent.
+func (s *Local) Save(image io.Reader) (string, error) {
+	data, err := io.ReadAll(image)
 	if err != nil {
-		return "", fmt.Errorf("create file: %w", err)
+		return "", err
 	}
-	defer dst.Close()
-
-	if _, err := io.Copy(dst, file); err != nil {
-		return "", fmt.Errorf("write file: %w", err)
+	ext, ok := imageTypes[http.DetectContentType(data)]
+	if !ok {
+		return "", ErrNotImage
 	}
-
-	return "/uploads/" + name, nil
-}
-
-func (s *LocalStorage) Delete(url string) error {
-	if url == "" || !strings.HasPrefix(url, "/uploads/") {
-		return nil
+	if data, err = stripMetadata(data, ext); err != nil {
+		return "", err
 	}
-	name := filepath.Base(url)
-	if name == "" || name == "." || name == string(filepath.Separator) {
-		return nil
-	}
-	err := os.Remove(filepath.Join(s.dir, name))
-	if os.IsNotExist(err) {
-		return nil
-	}
-	return err
-}
-
-// List returns every stored file, newest first. Hidden files (".gitkeep" and
-// friends) and subdirectories are skipped.
-func (s *LocalStorage) List() ([]File, error) {
-	entries, err := os.ReadDir(s.dir)
+	name := fmt.Sprint(time.Now().UnixNano(), ext)
+	dst, err := s.root.Create(name)
 	if err != nil {
-		return nil, fmt.Errorf("read upload dir: %w", err)
+		return "", err
 	}
+	_, err = dst.Write(data)
+	if err = errors.Join(err, dst.Close()); err != nil {
+		s.root.Remove(name)
+		return "", err
+	}
+	return URLPrefix + name, nil
+}
 
-	files := make([]File, 0, len(entries))
-	for _, entry := range entries {
-		if entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
+// Delete removes the file behind a URL. Images hosted elsewhere and files that
+// are already gone are not errors.
+func (s *Local) Delete(url string) error {
+	name, ours := strings.CutPrefix(url, URLPrefix)
+	if !ours {
+		return nil
+	}
+	if err := s.root.Remove(name); !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return nil
+}
+
+// List returns every stored image, newest first.
+func (s *Local) List() ([]File, error) {
+	entries, err := fs.ReadDir(s.root.FS(), ".")
+	if err != nil {
+		return nil, err
+	}
+	files := []File{}
+	for _, e := range slices.Backward(entries) { // names are timestamps
+		info, err := e.Info()
+		if err != nil || e.IsDir() || strings.HasPrefix(e.Name(), ".") {
 			continue
 		}
-		info, err := entry.Info()
-		if err != nil {
-			continue
-		}
-		files = append(files, File{
-			Name:       entry.Name(),
-			URL:        "/uploads/" + entry.Name(),
-			Size:       info.Size(),
-			ModifiedAt: info.ModTime(),
-		})
+		files = append(files, File{e.Name(), URLPrefix + e.Name(), info.Size(), info.ModTime()})
 	}
-
-	sort.Slice(files, func(i, j int) bool {
-		return files[i].ModifiedAt.After(files[j].ModifiedAt)
-	})
-
 	return files, nil
 }

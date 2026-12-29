@@ -33,14 +33,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       DB_NAME: ${DB_NAME:-shusteve}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
-      TOKEN_TTL_HOURS: "72"
       ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
       COOKIE_SECURE: "true"
-      ALLOWED_ORIGIN: https://${DOMAIN:-shusteve.com}
       UPLOAD_DIR: /app/uploads
-      MAX_UPLOAD_MB: "10"
-      SEED_DATA: "false"
     volumes:
       - uploads_data:/app/uploads
     ports:

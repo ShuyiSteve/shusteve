@@ -1,9 +1,10 @@
 package controllers
 
 import (
+	"errors"
+	"log"
 	"net/http"
 	"regexp"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 
@@ -11,157 +12,109 @@ import (
 	"shusteve/backend/storage"
 )
 
-// uploadURLPattern matches the /uploads/... URLs this app hands out. It is used
-// to find images referenced from inside a Markdown body.
-var uploadURLPattern = regexp.MustCompile(`/uploads/[A-Za-z0-9._-]+`)
+const maxUploadBytes = 10 << 20 // Nginx allows 12 MB to leave room for the rest of the form
 
-// POST /api/admin/uploads — upload a single image that belongs to a blog post
-// (cover art or an inline picture).
-//
-// This deliberately does NOT create a Photo record: post images stay out of the
-// public gallery. It reuses the same size + MIME validation as /api/admin/photos
-// and the same Storage abstraction, so anything served under /uploads/* works
-// with the exact same URL on localhost and in production.
-func (a *App) AdminUploadImage(c *gin.Context) {
-	file, header, err := c.Request.FormFile("file")
+var (
+	errTooLarge = errors.New("the image is larger than 10 MB")
+	uploadURL   = regexp.MustCompile(`/uploads/[A-Za-z0-9._-]+`)
+)
+
+func (a *App) AdminCreateUpload(c *gin.Context) {
+	url, err := a.saveUpload(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "file is required"})
+		failUpload(c, err)
 		return
 	}
-	defer file.Close()
-
-	if err := validateImage(file, header, a.Config.MaxUploadMB*1024*1024); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	url, err := a.Storage.Save(file, header)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to save file"})
-		return
-	}
-
 	c.JSON(http.StatusCreated, gin.H{"url": url})
 }
 
-// GET /api/admin/uploads — every stored image, each flagged with whether a post,
-// photo or vlog still points at it. Unused files are the leftovers you can
-// safely delete.
+// AdminListUploads also says whether a post or photo uses each image.
 func (a *App) AdminListUploads(c *gin.Context) {
+	used, err := a.usedUploads()
+	if err != nil {
+		failDB(c, err)
+		return
+	}
 	files, err := a.Storage.List()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to list uploads"})
+		log.Println(err)
+		fail(c, http.StatusInternalServerError, "could not read the upload folder")
 		return
 	}
-
-	used, err := a.collectUsedUploadURLs()
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to check references"})
-		return
-	}
-
-	type uploadRow struct {
+	type row struct {
 		storage.File
 		Used bool `json:"used"`
 	}
-
-	rows := make([]uploadRow, 0, len(files))
-	usedCount := 0
+	rows := []row{}
 	for _, f := range files {
-		isUsed := used[f.URL]
-		if isUsed {
-			usedCount++
-		}
-		rows = append(rows, uploadRow{File: f, Used: isUsed})
+		rows = append(rows, row{f, used[f.URL]})
 	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"files":       rows,
-		"total":       len(rows),
-		"usedCount":   usedCount,
-		"unusedCount": len(rows) - usedCount,
-	})
+	c.JSON(http.StatusOK, rows)
 }
 
-// DELETE /api/admin/uploads — remove one stored image.
-//
-// Body: {"url": "/uploads/xxx.jpg"}
-//
-// It refuses to delete a file that is still referenced by a post, photo or vlog
-// (409) so a live page can never be broken by accident. Pass ?force=true to
-// delete it anyway — the editor uses that when you replace a cover image.
+// AdminDeleteUpload refuses to break a live page unless ?force=true.
 func (a *App) AdminDeleteUpload(c *gin.Context) {
-	var in struct {
-		URL string `json:"url" binding:"required"`
-	}
-	if err := c.ShouldBindJSON(&in); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "url is required"})
-		return
-	}
-	if !strings.HasPrefix(in.URL, "/uploads/") {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "only /uploads/... paths can be deleted"})
-		return
-	}
-
+	url := storage.URLPrefix + c.Param("name")
 	if c.Query("force") != "true" {
-		used, err := a.collectUsedUploadURLs()
+		used, err := a.usedUploads()
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to check references"})
+			failDB(c, err)
 			return
 		}
-		if used[in.URL] {
-			c.JSON(http.StatusConflict, gin.H{
-				"error": "this image is still used by a post or photo — remove it there first, or delete it from the editor",
-			})
+		if used[url] {
+			fail(c, http.StatusConflict, "a post or photo still uses this image")
 			return
 		}
 	}
-
-	if err := a.Storage.Delete(in.URL); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to delete file"})
+	if err := a.Storage.Delete(url); err != nil {
+		log.Println(err)
+		fail(c, http.StatusInternalServerError, "could not delete the image")
 		return
 	}
-
 	c.Status(http.StatusNoContent)
 }
 
-// collectUsedUploadURLs gathers every /uploads/... URL currently referenced by
-// a post cover, a post body, a gallery photo or a vlog thumbnail.
-func (a *App) collectUsedUploadURLs() (map[string]bool, error) {
-	used := map[string]bool{}
+// saveUpload stores the "file" form field and returns its public URL.
+func (a *App) saveUpload(c *gin.Context) (string, error) {
+	file, header, err := c.Request.FormFile("file")
+	if err != nil {
+		return "", err
+	}
+	defer file.Close()
+	if header.Size > maxUploadBytes {
+		return "", errTooLarge
+	}
+	return a.Storage.Save(file)
+}
 
+// failUpload tells the user about a bad file, and logs our own failures.
+func failUpload(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, http.ErrMissingFile):
+		fail(c, http.StatusBadRequest, "choose an image")
+	case errors.Is(err, errTooLarge), errors.Is(err, storage.ErrNotImage), errors.Is(err, storage.ErrDamaged):
+		fail(c, http.StatusBadRequest, err.Error())
+	default:
+		log.Println(err)
+		fail(c, http.StatusInternalServerError, "could not save the image")
+	}
+}
+
+// usedUploads finds every stored image that a cover, a post body or a photo points at.
+func (a *App) usedUploads() (map[string]bool, error) {
 	var posts []models.Post
-	if err := a.DB.Select("cover_image_url", "content").Find(&posts).Error; err != nil {
-		return nil, err
-	}
-	for _, p := range posts {
-		if p.CoverImageURL != "" {
-			used[p.CoverImageURL] = true
-		}
-		for _, match := range uploadURLPattern.FindAllString(p.Content, -1) {
-			used[match] = true
-		}
-	}
-
 	var photos []models.Photo
-	if err := a.DB.Select("image_url").Find(&photos).Error; err != nil {
+	if err := errors.Join(a.DB.Find(&posts).Error, a.DB.Find(&photos).Error); err != nil {
 		return nil, err
+	}
+	used := map[string]bool{}
+	for _, p := range posts {
+		for _, url := range uploadURL.FindAllString(p.CoverImageURL+" "+p.Content, -1) {
+			used[url] = true
+		}
 	}
 	for _, p := range photos {
-		if p.ImageURL != "" {
-			used[p.ImageURL] = true
-		}
+		used[p.ImageURL] = true
 	}
-
-	var vlogs []models.Vlog
-	if err := a.DB.Select("thumbnail_url").Find(&vlogs).Error; err != nil {
-		return nil, err
-	}
-	for _, v := range vlogs {
-		if v.ThumbnailURL != "" {
-			used[v.ThumbnailURL] = true
-		}
-	}
-
 	return used, nil
 }

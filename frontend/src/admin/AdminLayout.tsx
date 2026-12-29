@@ -1,123 +1,54 @@
-import { ExternalLink, FileText, Image as ImageIcon, Images, LayoutDashboard, LogOut } from 'lucide-react'
-import { Link, Navigate, NavLink, Outlet } from 'react-router-dom'
-import { logout } from '../api/auth'
-import Spinner from '../components/Spinner'
-import { useAuth } from '../hooks/useAuth'
-
-const nav = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/posts', label: 'Blog Posts', icon: FileText },
-  { to: '/admin/photos', label: 'Photos', icon: ImageIcon },
-  { to: '/admin/images', label: 'Images', icon: Images },
-]
+import { useState, type FormEvent } from 'react'
+import { Link, NavLink, Outlet } from 'react-router-dom'
+import { api, useFetch } from '../api'
+import { usePageMeta } from '../components'
 
 export default function AdminLayout() {
-  const { user, loading, refresh } = useAuth()
+  usePageMeta('Admin', '')
+  const { data: user, error, reload } = useFetch<{ email: string }>('/auth/me')
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Spinner />
-      </div>
-    )
-  }
+  if (error) return <Login onSuccess={reload} />
+  if (!user) return null
 
-  if (!user) {
-    return <Navigate to="/admin/login" replace />
-  }
+  return (
+    <div className="admin">
+      <nav aria-label="Admin">
+        <NavLink to="/admin/posts">Posts</NavLink>
+        <NavLink to="/admin/photos">Photos</NavLink>
+        <NavLink to="/admin/images">Images</NavLink>
+        <Link to="/">View site</Link>
+        <button type="button" onClick={() => api('/auth/logout', 'POST').then(reload, (e) => alert(e.message))}>Log out</button>
+      </nav>
+      <main>
+        <Outlet />
+      </main>
+    </div>
+  )
+}
 
-  const handleLogout = async () => {
+function Login({ onSuccess }: { onSuccess: () => void }) {
+  const [error, setError] = useState('')
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setError('')
     try {
-      await logout()
-    } catch {
-      // ignore — clear the session locally regardless
+      await api('/auth/login', 'POST', Object.fromEntries(new FormData(e.currentTarget)))
+      onSuccess()
+    } catch (err) {
+      setError((err as Error).message)
     }
-    await refresh()
   }
 
   return (
-    <div className="min-h-screen bg-paper-light">
-      <div className="flex">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r hairline bg-white md:flex">
-          <div className="border-b hairline px-6 py-5">
-            <Link to="/admin" className="text-base font-semibold tracking-tight text-neutral-900">
-              shuSteve
-            </Link>
-            <p className="mt-0.5 text-xs text-neutral-400">Admin</p>
-          </div>
-          <nav className="flex-1 space-y-1 p-3">
-            {nav.map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                end={n.end}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-inner px-3 py-2.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-neutral-100 text-neutral-900'
-                      : 'text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900'
-                  }`
-                }
-              >
-                <n.icon size={17} strokeWidth={1.75} />
-                {n.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="space-y-1 border-t hairline p-3">
-            <Link
-              to="/"
-              className="flex items-center gap-3 rounded-inner px-3 py-2.5 text-sm font-medium text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
-            >
-              <ExternalLink size={17} strokeWidth={1.75} />
-              View site
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-inner px-3 py-2.5 text-sm font-medium text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
-            >
-              <LogOut size={17} strokeWidth={1.75} />
-              Log out
-            </button>
-          </div>
-        </aside>
-
-        <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 border-b hairline bg-white/90 backdrop-blur-xl md:hidden">
-            <div className="flex items-center justify-between px-4 py-3">
-              <Link to="/admin" className="text-sm font-semibold text-neutral-900">
-                shuSteve Admin
-              </Link>
-              <button type="button" onClick={handleLogout} className="text-sm text-neutral-500">
-                Log out
-              </button>
-            </div>
-            <nav className="flex gap-1 overflow-x-auto px-3 pb-3">
-              {nav.map((n) => (
-                <NavLink
-                  key={n.to}
-                  to={n.to}
-                  end={n.end}
-                  className={({ isActive }) =>
-                    `whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium ${
-                      isActive
-                        ? 'bg-neutral-900 text-white'
-                        : 'text-neutral-500'
-                    }`
-                  }
-                >
-                  {n.label}
-                </NavLink>
-              ))}
-            </nav>
-          </header>
-
-          <main className="p-5 sm:p-8 lg:p-10">
-            <Outlet />
-          </main>
-        </div>
-      </div>
-    </div>
+    <main className="admin login">
+      <h1>Sign in</h1>
+      <form onSubmit={submit}>
+        <label>Email <input name="email" type="email" autoComplete="email" required /></label>
+        <label>Password <input name="password" type="password" autoComplete="current-password" required /></label>
+        {error && <p role="alert">{error}</p>}
+        <button className="button">Sign in</button>
+      </form>
+    </main>
   )
 }
