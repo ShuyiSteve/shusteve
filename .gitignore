@@ -1,38 +1,28 @@
-# Dependencies
-node_modules/
-frontend/node_modules/
+# Secrets
+.env
+.env.*
+!.env.example
+certs/
+*.pem
+*.key
+
+# Uploaded images and database dumps
+backend/uploads/
+uploads-backup/
+*.sql
 
 # Build output
-frontend/dist/
+node_modules/
+dist/
 backend/shusteve-api
-
-# Environment variables (never commit secrets)
-.env
-.env.local
-.env.production
-frontend/.env
-backend/.env
-
-# TLS certificates and private keys (never commit these)
-certs/
-
-# Local uploads (except the placeholder)
-backend/uploads/*
-!backend/uploads/.gitkeep
-
-# Go build cache
 *.test
 
-# OS / editor
+# Editor, system and local notes
 .DS_Store
 *.log
 .idea/
 .vscode/
-
-#hello
 .docs/
-
-# Claude
 .claude/
 CLAUDE.md
 Claude outputs/
